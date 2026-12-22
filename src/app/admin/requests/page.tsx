@@ -141,7 +141,7 @@ export default function AdminRequestsPage() {
                   <option value="">Choose an Operator</option>
                   {operators.filter((o) => o.isActive !== false).map((o) => <option key={o._id || o.id} value={o._id || o.id}>{o.name}</option>)}
                 </select>
-                <button type="button" disabled={!selectedOperator || busyId === r._id} className={`${box} bg-primary text-white disabled:cursor-not-allowed disabled:opacity-50`} onClick={() => send(r)}>
+                <button type="button" disabled={!selectedOperator || busyId === r._id} className={`${box} !min-w-32 !bg-emerald-700 !text-white font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:!bg-slate-300 disabled:!text-slate-700 disabled:opacity-100`} onClick={() => send(r)}>
                   {busyId === r._id ? "Saving..." : r.status === "REQUESTED" ? "Approve & Assign" : "Save Operator"}
                 </button>
                 <button type="button" className={`${box} text-red-700`} onClick={() => {

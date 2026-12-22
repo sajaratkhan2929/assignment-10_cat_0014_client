@@ -1,13 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/services/auth-client";
 import { useSession } from "@/lib/auth-client";
+
+const links = [
+  ["/dashboard", "Overview"],
+  ["/dashboard/request-pickup", "Request pickup"],
+  ["/dashboard/requests", "My requests"],
+  ["/dashboard/payments", "Payments"],
+  ["/dashboard/profile", "My profile"],
+];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const path = usePathname();
   const { data: session, isPending } = useSession();
-  const user = session?.user as { role?: string } | undefined;
+  const user = session?.user as { role?: string; name?: string } | undefined;
   const allowed = Boolean(user);
 
   useEffect(() => {
@@ -15,5 +26,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [isPending, allowed, router]);
 
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
-  return <>{children}</>;
+  // Admin and Operator pages have their own sidebars
+  if (user?.role !== "CUSTOMER" || /^\/dashboard\/(admin|operator)/.test(path)) return <>{children}</>;
+
+  return (
+    <div className="min-h-screen bg-ivory md:flex">
+      <aside className="flex flex-col gap-6 bg-primary p-5 text-ivory md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
+        <Link href="/" className="font-heading text-xl font-bold text-white">♻️ GreenLoop</Link>
+        <nav className="flex flex-wrap gap-2 md:flex-col">
+          {links.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
+              className={`rounded-xl px-3 py-2.5 text-sm ${path === href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="border-t border-sage/30 pt-4 text-sm md:mt-auto">
+          <p className="font-semibold">{user.name}</p>
+          <p className="text-xs text-sage">Customer</p>
+          <button type="button" className="mt-2 text-sand"
+            onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>
+            Sign out
+          </button>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
 }

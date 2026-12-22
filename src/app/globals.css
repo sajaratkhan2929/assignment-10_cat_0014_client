@@ -1,13 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 15, 23, 42;
-  --background-rgb: 248, 250, 252;
-}
-
-body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-rgb));
+@layer base {
+  body { background: #F5F0E5; color: #463D32; }
+  h1, h2, h3, h4 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+  tbody tr:nth-child(even) { background: #FAF7F0; }
+  :focus-visible { outline: 2px solid #485B38; outline-offset: 2px; }
+  aside :focus-visible { outline-color: #D6B98C; }
+  a, button { transition: background-color .2s, color .2s; }
 }

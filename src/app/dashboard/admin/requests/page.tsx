@@ -1,5 +1,6 @@
 "use client";
 
+import { statusClass } from "@/components/status";
 import { useCallback, useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
 
@@ -100,7 +101,7 @@ export default function AdminDashboardPage() {
       <h2 className="font-semibold">Collection requests ({requests.length})</h2>
       {requests.map((r) => (
         <div key={r._id} className={card}>
-          <p className="font-semibold">{r.requestNumber} · {r.status}</p>
+          <p className="font-semibold">{r.requestNumber} <span className={statusClass(r.status)}>{r.status}</span></p>
           <p className="text-sm">{r.customerName}, {r.pickupAddress}, {r.preferredDate.slice(0, 10)}</p>
           <p className="text-sm">{r.items.map((i) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
           <p className="text-sm">Estimated fee: ৳{r.estimatedFee}</p>

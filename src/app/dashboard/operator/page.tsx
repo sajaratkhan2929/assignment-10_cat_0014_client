@@ -18,7 +18,7 @@ type Job = {
   items: { categoryName: string; actualWeight?: number }[];
 };
 
-const colors = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed"];
+const colors = ["#485B38", "#87966A", "#B7C3A0", "#D6B98C", "#6F7F55", "#A89070", "#5F6B52", "#C9A66B", "#89877D"];
 const card = "rounded-2xl bg-white p-5 shadow-sm";
 
 export default function OperatorOverviewPage() {
@@ -85,7 +85,7 @@ export default function OperatorOverviewPage() {
               <XAxis dataKey="name" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" name="Requests" fill="#0f766e" radius={[6, 6, 0, 0]} maxBarSize={48} />
+              <Bar dataKey="count" name="Requests" fill="#485B38" radius={[6, 6, 0, 0]} maxBarSize={48} />
             </BarChart>
           </ResponsiveContainer>
         </section>
@@ -109,7 +109,7 @@ export default function OperatorOverviewPage() {
       <section className={card}>
         <div className="mb-3 flex justify-between">
           <h2 className="font-semibold">Upcoming pickups</h2>
-          <Link href="/dashboard/operator/requests" className="text-sm font-semibold text-teal-700">Manage</Link>
+          <Link href="/operator/requests" className="text-sm font-semibold text-teal-700">Manage</Link>
         </div>
         {upcoming.length === 0 && <p className="text-sm text-slate-500">No upcoming pickups.</p>}
         {upcoming.map((j) => (

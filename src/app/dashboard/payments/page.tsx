@@ -1,5 +1,6 @@
 "use client";
 
+import { statusClass } from "@/components/status";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
@@ -13,12 +14,6 @@ type Payment = {
   transactionId?: string;
   paidAt?: string;
   createdAt: string;
-};
-
-const colors = {
-  PAID: "bg-emerald-100 text-emerald-700",
-  PENDING: "bg-amber-100 text-amber-700",
-  FAILED: "bg-red-100 text-red-700",
 };
 
 export default function PaymentsPage() {
@@ -44,9 +39,15 @@ export default function PaymentsPage() {
           <div className="min-w-0 text-sm text-slate-500">
             <p className="font-semibold text-slate-900">{p.requestNumber}</p>
             <p>৳{p.amount} · {p.method} · {new Date(p.paidAt || p.createdAt).toLocaleDateString()}</p>
-            {p.transactionId && <p className="break-all">Transaction: {p.transactionId}</p>}
+            <details>
+              <summary className="cursor-pointer font-semibold text-primary">View details</summary>
+              <p className="break-all">Transaction: {p.transactionId ?? "Not available"}</p>
+              <p>Method: {p.method}</p>
+              <p>Status: {p.status}</p>
+              <p>{p.paidAt ? `Paid: ${new Date(p.paidAt).toLocaleString()}` : "Not paid yet"}</p>
+            </details>
           </div>
-          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${colors[p.status]}`}>{p.status}</span>
+          <span className={statusClass(p.status)}>{p.status}</span>
         </div>
       ))}
     </main>

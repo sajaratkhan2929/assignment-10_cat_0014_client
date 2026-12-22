@@ -1,19 +1,25 @@
 "use client";
 
+import { statusClass } from "@/components/status";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { authClient } from "@/services/auth-client";
+import { useSession } from "@/lib/auth-client";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchWithAuth } from "@/services/api";
 
 export default function DashboardPage() {
   const [requests, setRequests] = useState<any[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const { data: session } = useSession();
 
   useEffect(() => {
     const fetchRequests = async () => {
       try {
         const data = await fetchWithAuth("/requests/me");
         setRequests(data.data || []);
+        setState("ready");
       } catch (error) {
+        setState("error");
         console.error("Failed to fetch my requests:", error);
       }
     };
@@ -29,154 +35,113 @@ export default function DashboardPage() {
     }
   };
 
-  function getStatusColor(status: string) {
-    const colors: Record<string, string> = {
-      pending: "slate-300",
-      assigned: "blue-100",
-      "in_progress": "emerald-100",
-      completed: "green-100",
-      cancelled: "red-100",
-    };
-    return colors[status.toLowerCase()] || "slate-300";
+  const weight = (i: any) => Number(i.actualWeight ?? 0);
+  const months: Record<string, number> = {};
+  const categories: Record<string, number> = {};
+  for (const r of requests) {
+    for (const i of r.items ?? []) {
+      if (!weight(i)) continue;
+      const month = String(r.confirmedDate ?? r.preferredDate).slice(0, 7);
+      months[month] = (months[month] ?? 0) + weight(i);
+      categories[i.categoryName] = (categories[i.categoryName] ?? 0) + weight(i);
+    }
   }
+  const monthly = Object.keys(months).sort().slice(-12).map((month) => ({ month, kg: months[month] }));
+  const top = Object.entries(categories).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const due = requests.filter((r) => r.status === "AWAITING_PAYMENT");
+  const count = (status: string) => requests.filter((r) => r.status === status).length;
+  const stats = [
+    ["Total requests", requests.length],
+    ["Pending requests", count("REQUESTED")],
+    ["Scheduled pickups", count("SCHEDULED")],
+    ["Completed collections", count("COMPLETED")],
+    ["Waste collected", `${Object.values(categories).reduce((a, b) => a + b, 0).toFixed(1)} kg`],
+    ["Total paid", `৳${requests.filter((r) => r.paymentStatus === "PAID").reduce((sum, r) => sum + Number(r.finalFee ?? 0), 0)}`],
+  ];
+  const overview = [...new Set<string>(requests.map((r) => r.status))];
+  const card = "rounded-2xl border bg-white p-5 shadow-sm";
 
-  function getStatusTextColor(status: string) {
-    const colors: Record<string, string> = {
-      pending: "slate-700",
-      assigned: "blue-700",
-      "in_progress": "emerald-700",
-      completed: "green-700",
-      cancelled: "red-700",
-    };
-    return colors[status.toLowerCase()] || "slate-700";
-  }
+  if (state === "loading") return <p className="p-6">Loading dashboard...</p>;
+  if (state === "error") return <p className="p-6 text-red-700">Could not load your requests. Check that the server is running, then refresh.</p>;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Navbar */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-xl font-bold text-white">
-              ♻️
-            </span>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
-              EcoWaste Dashboard
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dashboard/profile"
-              className="text-sm font-medium text-slate-700 hover:text-emerald-600 transition"
-            >
-              Profile
-            </Link>
-            <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Sign Out</button>
-          </div>
+    <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Hello, {session?.user?.name}</h1>
+          <p className="text-sm text-slate-500">Your pickups and recycling at a glance.</p>
         </div>
-      </header>
+        <Link href="/dashboard/request-pickup" className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white">Request a pickup</Link>
+      </div>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-8">
-        <div className="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-8 text-white shadow-lg">
-          <h1 className="text-3xl font-bold">Welcome to EcoWaste Hub</h1>
-          <p className="mt-2 text-emerald-100">
-            Manage your waste pickup requests, track recycling status, and contribute to a greener city.
-          </p>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {stats.map(([label, value]) => (
+          <div key={label} className={card}>
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className="mt-2 font-heading text-3xl font-bold text-primary">{value}</p>
+          </div>
+        ))}
+      </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-900">My Requests</h3>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                Active
-              </span>
-            </div>
-            <p className="text-sm text-slate-500">
-              View, schedule, and track status of your waste collection requests.
-            </p>
-            {requests.length > 0 ? (
-              <div className="space-y-4">
-                {requests.map((req) => (
-                  <div key={req._id} className="p-4 border rounded border-emerald-100/50 hover:border-emerald-200 transition">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-medium text-slate-900">{req.requestNumber}</h4>
-                        <p className="text-sm text-slate-500">Status: {req.status}</p>
-                        <p className="text-sm text-slate-500">Scheduled: {req.preferredDate?.slice(0, 10) || 'N/A'}</p>
-                        {req.status === "AWAITING_PAYMENT" && (
-                          <button
-                            type="button"
-                            onClick={() => pay(req._id)}
-                            className="mt-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white"
-                          >
-                            Pay ৳{req.finalFee}
-                          </button>
-                        )}
-                      </div>
-                      <div className="ml-4">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full bg-${getStatusColor(req.status)} px-2 py-0.5 text-xs font-semibold text-${getStatusTextColor(req.status)}`}
-                        >
-                          <span className="relative h-1 w-1 rounded-full bg-${getStatusColor(req.status)}"></span>
-                          {req.status}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+      <div className="flex flex-wrap items-center gap-3">
+        {overview.map((s) => <span key={s} className={statusClass(s)}>{s} {count(s)}</span>)}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className={`${card} lg:col-span-2`}>
+          <h2 className="mb-4 font-semibold">Waste collected by month (kg)</h2>
+          {monthly.length ? (
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart data={monthly}>
+                <CartesianGrid vertical={false} stroke="#E5E0D3" />
+                <XAxis dataKey="month" fontSize={12} />
+                <YAxis fontSize={12} />
+                <Tooltip />
+                <Bar dataKey="kg" fill="#485B38" radius={[6, 6, 0, 0]} maxBarSize={32} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : <p className="text-sm text-slate-500">Your chart appears after your first collection.</p>}
+        </section>
+        <section className={card}>
+          <h2 className="mb-4 font-semibold">Your top categories</h2>
+          {top.length === 0 && <p className="text-sm text-slate-500">Nothing collected yet.</p>}
+          {top.map(([name, kg]) => (
+            <div key={name} className="mb-3 text-sm">
+              <div className="flex justify-between"><span>{name}</span><span>{kg.toFixed(1)} kg</span></div>
+              <div className="mt-1 h-2 rounded-full bg-ivory">
+                <div className="h-2 rounded-full bg-secondary" style={{ width: `${(kg / top[0][1]) * 100}%` }} />
               </div>
-            ) : (
-              <p className="text-sm text-slate-500">
-                No requests found. Schedule a pickup to get started.
-              </p>
-            )}
-            <Link
-              href="/dashboard/request-pickup"
-              className="inline-block font-semibold text-sm text-emerald-600 hover:underline mt-2"
-            >
-              Request Pickup &rarr;
-            </Link>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-900">Payments & Billing</h3>
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">
-                Secure
-              </span>
             </div>
-            <p className="text-sm text-slate-500">
-              Complete payments for scheduled waste collection services via SSLCommerz.
-            </p>
-            <Link
-              href="/dashboard/payments"
-              className="inline-block font-semibold text-sm text-emerald-600 hover:underline"
-            >
-              View Payments &rarr;
-            </Link>
-          </div>
+          ))}
+        </section>
+      </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-slate-900">AI Assistant</h3>
-              <span className="rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700">
-                Smart
-              </span>
-            </div>
-            <p className="text-sm text-slate-500">
-              Ask questions about recycling guidelines and waste disposal policies.
-            </p>
-            <Link
-              href="/dashboard/chat"
-              className="inline-block font-semibold text-sm text-emerald-600 hover:underline"
-            >
-              Open AI Chat &rarr;
-            </Link>
-          </div>
-        </div>
-      </main>
-    </div>
+      <section className={`${card} overflow-x-auto`}>
+        <h2 className="mb-3 font-semibold">Recent requests</h2>
+        {requests.length === 0 ? <p className="text-sm text-slate-500">No requests yet. Request your first pickup.</p> : (
+          <table className="w-full min-w-[36rem] text-left text-sm">
+            <thead className="text-slate-500">
+              <tr>{["Request", "Waste type", "Pickup date", "Status", "Amount"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {requests.slice(0, 5).map((r) => (
+                <tr key={r._id} className="border-t">
+                  <td className="p-3 font-semibold"><Link href={`/dashboard/requests/${r._id}`} className="underline">{r.requestNumber}</Link></td>
+                  <td className="p-3">{r.items?.map((i: any) => i.categoryName).join(", ")}</td>
+                  <td className="p-3">{(r.confirmedDate ?? r.preferredDate)?.slice(0, 10)}</td>
+                  <td className="p-3"><span className={statusClass(r.status)}>{r.status}</span></td>
+                  <td className="p-3">
+                    ৳{r.finalFee ?? r.estimatedFee}
+                    {r.status === "AWAITING_PAYMENT" && (
+                      <button type="button" onClick={() => pay(r._id)} className="ml-3 rounded-lg bg-primary px-3 py-1.5 font-semibold text-white">Pay</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
   );
 }

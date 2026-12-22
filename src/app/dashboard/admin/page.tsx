@@ -16,7 +16,7 @@ type Stats = {
   recent: { _id: string; requestNumber: string; customerName: string; status: string; estimatedFee: number; finalFee?: number }[];
 };
 
-const colors = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed", "#dc2626", "#0891b2", "#64748b"];
+const colors = ["#485B38", "#87966A", "#B7C3A0", "#D6B98C", "#6F7F55", "#A89070", "#5F6B52", "#C9A66B", "#89877D"];
 const card = "rounded-2xl bg-white p-5 shadow-sm";
 
 function Chart({ title, empty, children }: { title: string; empty: boolean; children: React.ReactElement }) {
@@ -99,8 +99,8 @@ export default function AdminOverviewPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Chart title="Monthly requests" empty={!total}>{bars(stats.monthly, "count", "Requests", "#0f766e")}</Chart>
-        <Chart title="Monthly revenue (৳)" empty={!revenue}>{bars(stats.revenue, "amount", "Revenue", "#f59e0b")}</Chart>
+        <Chart title="Monthly requests" empty={!total}>{bars(stats.monthly, "count", "Requests", "#485B38")}</Chart>
+        <Chart title="Monthly revenue (৳)" empty={!revenue}>{bars(stats.revenue, "amount", "Revenue", "#D6B98C")}</Chart>
         <Chart title="Collected by category (kg)" empty={!collected}>{pie(stats.categories, "weight", "_id")}</Chart>
         <Chart title="Recycled vs non-recyclable" empty={!processed.collected}>{pie(split, "value", "name")}</Chart>
         <Chart title="Request status" empty={!total}>{pie(stats.statuses, "count", "_id")}</Chart>

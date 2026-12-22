@@ -28,7 +28,7 @@ export default function Home() {
   const [areas, setAreas] = useState<Area[]>([]);
   const { data: session } = authClient.useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
-  const dashboard = role === "ADMIN" ? "/dashboard/admin" : role === "OPERATOR" ? "/dashboard/operator" : "/dashboard";
+  const dashboard = role === "ADMIN" ? "/dashboard/admin" : role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
   const pickup = session ? dashboard : "/register";
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="bg-amber-50">
+      <section id="services" className="bg-sage/40">
         <div className={`${wrap} grid gap-5 md:grid-cols-2`}>
           {[["Home collection", "Doorstep pickup for household recyclables and more."],
             ["Business collection", "Scheduled pickups for shops and offices."]].map(([title, text]) => (
@@ -162,12 +162,12 @@ export default function Home() {
         </section>
       )}
 
-      <section className="bg-teal-900 px-6 py-14 text-center text-white">
+      <section className="bg-sand px-6 py-14 text-center text-earth">
         <h2 className="text-3xl font-bold">Ready for your first pickup?</h2>
-        <Link href={pickup} className={`${pill} mt-6 inline-block bg-amber-400 text-slate-900`}>Book a pickup</Link>
+        <Link href={pickup} className={`${pill} mt-6 inline-block bg-primary text-white`}>Book a pickup</Link>
       </section>
 
-      <footer className="bg-slate-900 px-6 py-10 text-sm text-slate-300">
+      <footer className="bg-primary px-6 py-10 text-sm text-ivory">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
           <div>
             <p className="text-lg font-bold text-white">♻️ GreenLoop</p>

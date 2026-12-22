@@ -1,0 +1,42 @@
+# See https://github.com/vercel/next.js/blob/canary/.gitignore
+# Next.js Build Output
+.next/
+/out/
+
+# Node Modules
+node_modules/
+
+# Environment Variables
+.env*.local
+
+# TypeScript
+*.tsbuildinfo
+*.tsbuildinfo
+
+# Debug
+## Binary files
+.DS_Store
+/lock-window.#
+/debug*
+
+# Miscellaneous
+# Removes logs from `next/compress` and `next export`
+/target/
+/dist/
+/dist-ssr/
+//server/
+/client/
+
+# Packages
+/.pnpm/
+
+# Storybook
+/.storybook/
+
+# VS Code
+/.vscode/*
+!.vscode/extensions.json
+
+# npm/ yarn lockfiles
+/yarn.lock
+/pnpm-lock.yaml

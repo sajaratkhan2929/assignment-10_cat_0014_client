@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { statusClass } from "@/components/status";
 import { fetchWithAuth } from "@/services/api";
 
-const steps = ["REQUESTED", "APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
+const steps = ["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
 const day = (value?: string) => value?.slice(0, 10) ?? "Not yet";
 
 export default function RequestDetailsPage() {

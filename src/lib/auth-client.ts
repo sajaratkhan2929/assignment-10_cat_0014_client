@@ -1,9 +1,12 @@
 import { createAuthClient } from "better-auth/react";
 
+const authBaseURL =
+  process.env.NEXT_PUBLIC_BETTER_AUTH_URL || "http://localhost:3000";
+
 export const authClient = createAuthClient({
-  // Keep Better Auth requests and OAuth state cookies on the client domain.
-  // next.config.mjs forwards /api/* to the backend server.
-  baseURL: "/api/auth",
+  // Use an absolute URL for build-time rendering; Next.js rewrites /api/auth
+  // to the backend so OAuth cookies remain on the client domain.
+  baseURL: `${authBaseURL.replace(/\\/$/, "")}/api/auth`,
 });
 
 export const { signIn, signUp, useSession } = authClient;

@@ -59,7 +59,7 @@ export default function RecyclingPage() {
                     <option value="">No recycling center</option>
                     {centers
                       .filter((c) => !Array.isArray(c.acceptedCategories) || c.acceptedCategories.length === 0 || c.acceptedCategories.some((category: any) => String(category._id ?? category) === String(i.category)))
-                      .map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` — ${c.city}` : ""}</option>) }
+                      .map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                   </select>
                   <input className={box} name="notes" placeholder="Processing notes" defaultValue={i.processingNotes} />
                   <button className="rounded-xl bg-primary px-3 py-2 font-semibold text-white">Save {i.categoryName}</button>

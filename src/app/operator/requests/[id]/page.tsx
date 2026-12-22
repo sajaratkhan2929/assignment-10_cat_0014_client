@@ -97,6 +97,14 @@ export default function OperatorDashboardPage() {
             </form>
           )}
 
+          {r.status === "COLLECTED" && r.finalFee !== undefined && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="text-sm text-slate-600">Calculated from actual collected weight × saved category price.</p>
+              <p className="my-2 text-xl font-bold">Final fee: ৳{r.finalFee.toFixed(2)}</p>
+              <button type="button" onClick={() => send(`/requests/${r._id}/confirm-fee`, {})} className={green}>Confirm final fee & notify customer</button>
+            </div>
+          )}
+
           {r.status === "SCHEDULED" && (
             <form onSubmit={(e) => collect(e, r)} className="space-y-2">
               {r.items.map((i) => (

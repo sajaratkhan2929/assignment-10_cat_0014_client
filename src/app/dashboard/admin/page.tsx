@@ -12,6 +12,8 @@ type Stats = {
   monthly: { _id: string; count: number }[];
   categories: { _id: string; weight: number }[];
   recycling: { collected: number; recycled: number }[];
+  areas: { _id: string; requests: number; completed: number; collectedWeight: number }[];
+  centers: { _id: string; requests: number; categoriesProcessed: number; collectedWeight: number; recycledWeight: number; nonRecyclableWeight: number }[];
   revenue: { _id: string; amount: number }[];
   recent: { _id: string; requestNumber: string; customerName: string; status: string; estimatedFee: number; finalFee?: number }[];
 };
@@ -104,6 +106,46 @@ export default function AdminOverviewPage() {
         <Chart title="Collected by category (kg)" empty={!collected}>{pie(stats.categories, "weight", "_id")}</Chart>
         <Chart title="Recycled vs non-recyclable" empty={!processed.collected}>{pie(split, "value", "name")}</Chart>
         <Chart title="Request status" empty={!total}>{pie(stats.statuses, "count", "_id")}</Chart>
+        <Chart title="Collection by service area (kg)" empty={!stats.areas?.length}>
+          {bars(stats.areas ?? [], "collectedWeight", "Collected (kg)", "#6F7F55")}
+        </Chart>
+        <Chart title="Requests by service area" empty={!stats.areas?.length}>
+          {bars(stats.areas ?? [], "requests", "Requests", "#87966A")}
+        </Chart>
+
+        <section className={card}>
+          <h2 className="mb-3 font-semibold">Recycling center performance</h2>
+          {!stats.centers?.length ? (
+            <p className="text-sm text-slate-500">No recycling records yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <thead className="border-b text-slate-500">
+                  <tr>
+                    <th className="py-2 pr-3">Center</th>
+                    <th className="py-2 pr-3">Requests</th>
+                    <th className="py-2 pr-3">Categories</th>
+                    <th className="py-2 pr-3">Collected</th>
+                    <th className="py-2 pr-3">Recycled</th>
+                    <th className="py-2">Non-recyclable</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.centers.map((center) => (
+                    <tr key={center._id} className="border-b last:border-0">
+                      <td className="py-3 pr-3 font-medium">{center._id}</td>
+                      <td className="py-3 pr-3">{center.requests}</td>
+                      <td className="py-3 pr-3">{center.categoriesProcessed}</td>
+                      <td className="py-3 pr-3">{center.collectedWeight.toFixed(1)} kg</td>
+                      <td className="py-3 pr-3 text-emerald-700">{center.recycledWeight.toFixed(1)} kg</td>
+                      <td className="py-3">{center.nonRecyclableWeight.toFixed(1)} kg</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
         <section className={card}>
           <div className="mb-3 flex justify-between">

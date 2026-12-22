@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { statusClass } from "@/components/status";
 import { fetchWithAuth } from "@/services/api";
+
+const PAGE_SIZE = 8;
 
 export default function AdminRequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [operators, setOperators] = useState<any[]>([]);
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [payment, setPayment] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+
   const load = () => Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")])
     .then(([r, o]) => { setRequests(r.data); setOperators(o.data); })
     .catch((e) => setMessage(e.message));
@@ -23,31 +31,50 @@ export default function AdminRequestsPage() {
       return false;
     }
   };
+
   const box = "rounded-xl border bg-white px-3 py-2 text-sm";
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [payment, setPayment] = useState("");
   const q = search.trim().toLowerCase();
-  const shown = requests.filter((r) =>
-    `${r.requestNumber} ${r.customerName}`.toLowerCase().includes(q) &&
-    (!status || r.status === status) && (!payment || r.paymentStatus === payment));
+  const filtered = useMemo(() => requests
+    .filter((r) =>
+      `${r.requestNumber} ${r.customerName} ${r.customerEmail ?? ""} ${r.pickupAddress ?? ""}`.toLowerCase().includes(q) &&
+      (!status || r.status === status) &&
+      (!payment || r.paymentStatus === payment))
+    .sort((a, b) => {
+      const difference = new Date(a.createdAt ?? a.preferredDate).getTime() - new Date(b.createdAt ?? b.preferredDate).getTime();
+      return sort === "oldest" ? difference : -difference;
+    }), [requests, q, status, payment, sort]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const shown = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [search, status, payment, sort]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-2xl font-bold">Collection requests</h1>
-      <div className="flex flex-wrap gap-2">
-        <input className={box} aria-label="Search" placeholder="Request number or customer" value={search} onChange={(e) => setSearch(e.target.value)} />
+    <div className="mx-auto max-w-5xl space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Collection requests</h1>
+          <p className="text-sm text-slate-500">{filtered.length} matching requests</p>
+        </div>
+        <span className="text-xs text-slate-500">Page {currentPage} of {totalPages}</span>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <input className={box} aria-label="Search requests" placeholder="Search request, customer, email or address" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className={box} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
-          {["REQUESTED", "APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"].map((s) => <option key={s}>{s}</option>)}
+          <option value="">All request statuses</option>
+          {["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"].map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
         </select>
         <select className={box} aria-label="Payment status" value={payment} onChange={(e) => setPayment(e.target.value)}>
-          <option value="">All payments</option>
-          {["UNPAID", "PENDING", "PAID", "FAILED"].map((s) => <option key={s}>{s}</option>)}
+          <option value="">All payment statuses</option>
+          {["UNPAID", "PENDING", "PAID", "FAILED"].map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+        <select className={box} aria-label="Sort by request date" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
         </select>
       </div>
       {message && <p className="rounded-xl bg-white p-3 text-sm">{message}</p>}
-      {shown.length === 0 && <p className="text-sm text-slate-500">No matching requests.</p>}
+      {shown.length === 0 && <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">No matching requests.</p>}
       {shown.map((r) => (
         <div key={r._id} className="space-y-2 rounded-2xl border bg-white p-4 text-sm">
           <p className="font-semibold">{r.requestNumber}, {r.customerName} <span className={statusClass(r.status)}>{r.status}</span></p>
@@ -79,6 +106,15 @@ export default function AdminRequestsPage() {
           )}
         </div>
       ))}
+      {filtered.length > PAGE_SIZE && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3">
+          <p className="text-sm text-slate-500">Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length}</p>
+          <div className="flex gap-2">
+            <button className={box} disabled={currentPage === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>Previous</button>
+            <button className={box} disabled={currentPage === totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>Next</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

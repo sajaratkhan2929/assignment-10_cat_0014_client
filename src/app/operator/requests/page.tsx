@@ -19,12 +19,20 @@ export default function AssignedRequestsPage() {
       <h1 className="text-2xl font-bold">Assigned requests</h1>
       <p className="text-sm text-slate-500">{message}</p>
       {jobs.map((j) => (
-        <Link key={j._id} href={`/operator/requests/${j._id}`} className="block rounded-2xl border bg-white p-4 text-sm">
-          <p className="font-semibold">{j.requestNumber} <span className={statusClass(j.status)}>{j.status}</span></p>
-          <p>{j.customerName}, {j.pickupAddress}</p>
-          <p>Preferred: {j.preferredDate.slice(0, 10)}, {j.timeSlot}</p>
-          <p className="text-slate-500">{j.items.map((i: any) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
-        </Link>
+        <div key={j._id} className="flex flex-col gap-4 rounded-2xl border bg-white p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <p className="font-semibold">{j.requestNumber} <span className={statusClass(j.status)}>{j.status}</span></p>
+            <p>{j.customerName}, {j.pickupAddress}</p>
+            <p>Preferred: {j.preferredDate.slice(0, 10)}, {j.timeSlot}</p>
+            <p className="text-slate-500">{j.items.map((i: any) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
+          </div>
+          <Link
+            href={`/operator/requests/${j._id}`}
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary px-4 py-2.5 font-semibold text-white transition hover:opacity-90"
+          >
+            Manage Request
+          </Link>
+        </div>
       ))}
     </div>
   );

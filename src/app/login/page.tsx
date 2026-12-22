@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/services/auth-client";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -72,8 +73,8 @@ export default function LoginPage() {
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
               Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+              
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

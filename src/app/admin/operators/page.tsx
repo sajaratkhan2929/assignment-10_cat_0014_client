@@ -8,6 +8,7 @@ export default function OperatorsPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [operators, setOperators] = useState<any[]>([]);
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const load = () => Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")])
     .then(([r, o]) => { setRequests(r.data); setOperators(o.data); })
     .catch((e) => setMessage(e.message));
@@ -38,7 +39,26 @@ export default function OperatorsPage() {
         <input className={box} name="name" placeholder="Full name" minLength={2} required />
         <input className={box} name="email" type="email" placeholder="Email" required />
         <input className={box} name="phone" placeholder="Phone" minLength={8} required />
-        <input className={box} name="password" type="password" autoComplete="new-password" placeholder="Temporary password" minLength={8} required />
+        <div className="relative">
+          <input className={`${box} w-full pr-12`} name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Temporary password" minLength={8} required />
+          <button
+            type="button"
+            onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-3 flex items-center text-slate-500 hover:text-slate-900"
+          >
+            {showPassword ? (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A11.5 11.5 0 0112 5c5.5 0 9 7 9 7a16 16 0 01-3 3.8M6.2 6.2C4.1 7.6 3 12 3 12s3.5 7 9 7a10.8 10.8 0 004.1-.8" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" /><circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        </div>
         <button className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">Create Operator</button>
       </form>
       {operators.map((o) => {

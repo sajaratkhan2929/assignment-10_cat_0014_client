@@ -94,12 +94,12 @@ export default function DashboardPage() {
             {requests.length > 0 ? (
               <div className="space-y-4">
                 {requests.map((req) => (
-                  <div key={req.id} className="p-4 border rounded border-emerald-100/50 hover:border-emerald-200 transition">
+                  <div key={req._id} className="p-4 border rounded border-emerald-100/50 hover:border-emerald-200 transition">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h4 className="font-medium text-slate-900">{req.id}</h4>
+                        <h4 className="font-medium text-slate-900">{req.requestNumber}</h4>
                         <p className="text-sm text-slate-500">Status: {req.status}</p>
-                        <p className="text-sm text-slate-500">Scheduled: {req.scheduledDate || 'N/A'}</p>
+                        <p className="text-sm text-slate-500">Scheduled: {req.preferredDate?.slice(0, 10) || 'N/A'}</p>
                       </div>
                       <div className="ml-4">
                         <span
@@ -119,10 +119,10 @@ export default function DashboardPage() {
               </p>
             )}
             <Link
-              href="/dashboard/requests"
+              href="/dashboard/request-pickup"
               className="inline-block font-semibold text-sm text-emerald-600 hover:underline mt-2"
             >
-              Manage Requests &rarr;
+              Request Pickup &rarr;
             </Link>
           </div>
 

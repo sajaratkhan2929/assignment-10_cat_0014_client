@@ -95,7 +95,8 @@ export default function AdminRequestsPage() {
       {shown.length === 0 && <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">No matching requests.</p>}
       {shown.map((r) => {
         const assigned = getOperator(r);
-        const selectedOperator = assignments[r._id] || "";
+        const assignedOperatorId = String(r.assignedOperator?._id || r.assignedOperator?.id || r.assignedOperator || "");
+        const selectedOperator = assignments[r._id] ?? assignedOperatorId;
         const photos = [...(r.items ?? []).map((i: any) => i.imageUrl), r.proofImageUrl].filter(Boolean);
         return (
           <div key={r._id} className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
@@ -141,7 +142,7 @@ export default function AdminRequestsPage() {
                   <option value="">Choose an Operator</option>
                   {operators.filter((o) => o.isActive !== false).map((o) => <option key={o._id || o.id} value={o._id || o.id}>{o.name}</option>)}
                 </select>
-                <button type="button" disabled={!selectedOperator || busyId === r._id} className={`${box} !min-w-32 !bg-emerald-700 !text-white font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:!bg-slate-300 disabled:!text-slate-700 disabled:opacity-100`} onClick={() => send(r)}>
+                <button type="button" disabled={!selectedOperator || selectedOperator === assignedOperatorId || busyId === r._id} className={`${box} !min-w-32 !bg-emerald-700 !text-white font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:!bg-slate-300 disabled:!text-slate-700 disabled:opacity-100`} onClick={() => send(r)}>
                   {busyId === r._id ? "Saving..." : r.status === "REQUESTED" ? "Approve & Assign" : "Save Operator"}
                 </button>
                 <button type="button" className={`${box} text-red-700`} onClick={() => {

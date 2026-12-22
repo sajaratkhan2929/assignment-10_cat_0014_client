@@ -24,15 +24,16 @@ const card = "rounded-2xl bg-white p-5 shadow-sm";
 export default function OperatorOverviewPage() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [error, setError] = useState("");
+  const [stats, setStats] = useState<any>(null);
 
   useEffect(() => {
-    fetchWithAuth("/requests/assigned")
-      .then(({ data }) => setJobs(data))
+    Promise.all([fetchWithAuth("/requests/assigned"), fetchWithAuth("/stats/operator")])
+      .then(([requests, summary]) => { setJobs(requests.data); setStats(summary.data); })
       .catch((e) => setError(e.message));
   }, []);
 
   if (error) return <p className="text-red-700">{error}</p>;
-  if (!jobs) return <p>Loading dashboard...</p>;
+  if (!jobs || !stats) return <p>Loading dashboard...</p>;
 
   const count = (...statuses: string[]) => jobs.filter((j) => statuses.includes(j.status)).length;
 

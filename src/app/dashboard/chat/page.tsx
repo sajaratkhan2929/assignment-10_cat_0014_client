@@ -25,7 +25,7 @@ export default function ChatPage() {
     try {
       const { data } = await fetchWithAuth("/ai/chat", {
         method: "POST",
-        body: JSON.stringify({ messages: next.slice(-19) }),
+        body: JSON.stringify({ messages: next.slice(-20).filter((message, index, history) => !(index === 0 && message.role === "model" && history.length > 1)) }),
       });
       if (typeof data?.reply !== "string" || !data.reply.trim()) {
         throw new Error("The assistant returned an empty response. Please try again.");

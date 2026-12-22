@@ -23,8 +23,8 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
   const allowed = user?.role === "OPERATOR";
 
   useEffect(() => {
-    if (!isPending && !allowed) router.replace("/dashboard");
-  }, [isPending, allowed, router]);
+    if (!isPending && !allowed) router.replace(user ? "/access-denied" : "/login");
+  }, [isPending, allowed, user, router]);
 
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
   return (

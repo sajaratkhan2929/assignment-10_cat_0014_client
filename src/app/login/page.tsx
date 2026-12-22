@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { authClient } from "@/services/auth-client";
 import PasswordInput from "@/components/PasswordInput";
+import GoogleButton from "@/components/GoogleButton";
 
 export default function LoginPage() {
   const [role, setRole] = useState("CUSTOMER");
@@ -108,6 +109,7 @@ export default function LoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+        <GoogleButton />
 
         <p className="text-center text-sm text-slate-600">
           Don't have an account?{" "}

@@ -25,8 +25,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const allowed = user?.role === "ADMIN";
 
   useEffect(() => {
-    if (!isPending && !allowed) router.replace("/dashboard");
-  }, [isPending, allowed, router]);
+    if (!isPending && !allowed) router.replace(user ? "/access-denied" : "/login");
+  }, [isPending, allowed, user, router]);
 
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
   return (

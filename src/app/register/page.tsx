@@ -6,11 +6,13 @@ import Link from "next/link";
 
 import { authClient } from "@/services/auth-client";
 import PasswordInput from "@/components/PasswordInput";
+import GoogleButton from "@/components/GoogleButton";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -25,6 +27,7 @@ export default function RegisterPage() {
         email,
         password,
         name,
+        ...{ phone },
       });
 
       if (result.error) {
@@ -57,6 +60,11 @@ export default function RegisterPage() {
         )}
 
         <form className="space-y-4" onSubmit={handleRegister}>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Phone Number
+            <input type="tel" required minLength={8} value={phone} onChange={(e) => setPhone(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900" placeholder="01XXXXXXXXX" />
+          </label>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
               Full Name
@@ -107,6 +115,7 @@ export default function RegisterPage() {
             {loading ? "Creating account..." : "Register"}
           </button>
         </form>
+        <GoogleButton />
 
         <p className="text-center text-sm text-slate-600">
           Already have an account?{" "}

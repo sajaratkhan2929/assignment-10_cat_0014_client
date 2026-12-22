@@ -19,6 +19,15 @@ export default function DashboardPage() {
     fetchRequests();
   }, []);
 
+  const pay = async (id: string) => {
+    try {
+      const result = await fetchWithAuth(`/payments/checkout/${id}`, { method: "POST" });
+      window.location.href = result.url;
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Could not start the payment");
+    }
+  };
+
   function getStatusColor(status: string) {
     const colors: Record<string, string> = {
       pending: "slate-300",
@@ -100,6 +109,15 @@ export default function DashboardPage() {
                         <h4 className="font-medium text-slate-900">{req.requestNumber}</h4>
                         <p className="text-sm text-slate-500">Status: {req.status}</p>
                         <p className="text-sm text-slate-500">Scheduled: {req.preferredDate?.slice(0, 10) || 'N/A'}</p>
+                        {req.status === "AWAITING_PAYMENT" && (
+                          <button
+                            type="button"
+                            onClick={() => pay(req._id)}
+                            className="mt-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white"
+                          >
+                            Pay ৳{req.finalFee}
+                          </button>
+                        )}
                       </div>
                       <div className="ml-4">
                         <span

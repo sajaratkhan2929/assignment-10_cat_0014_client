@@ -35,26 +35,24 @@ export default function OperatorOverviewPage() {
   if (error) return <p className="text-red-700">{error}</p>;
   if (!jobs || !stats) return <p>Loading dashboard...</p>;
 
-  const count = (...statuses: string[]) => jobs.filter((j) => statuses.includes(j.status)).length;
-
-  const weights: Record<string, number> = {};
-  jobs.forEach((j) =>
-    j.items.forEach((i) => {
-      if (i.actualWeight) weights[i.categoryName] = (weights[i.categoryName] ?? 0) + i.actualWeight;
-    }),
-  );
-  const categories = Object.entries(weights).map(([name, weight]) => ({ name, weight }));
-  const totalWeight = categories.reduce((n, c) => n + c.weight, 0);
+  const categories = (stats.categories ?? []).map((item: { _id: string; weight: number }) => ({
+    name: item._id,
+    weight: item.weight,
+  }));
+  const totalWeight = Number(stats.totalCollectedWeight ?? 0);
 
   const statuses = [
-    { name: "New", count: count("APPROVED") },
-    { name: "Scheduled", count: count("SCHEDULED") },
-    { name: "Collected", count: count("COLLECTED", "AWAITING_PAYMENT", "PAID") },
-    { name: "Completed", count: count("COMPLETED") },
+    { name: "New", count: Number(stats.newAssigned ?? 0) },
+    { name: "Scheduled", count: Number(stats.scheduled ?? 0) },
+    { name: "Collected", count: Number(stats.collected ?? 0) },
+    { name: "Completed", count: Number(stats.completed ?? 0) },
   ];
   const cards = [
-    ["Total assigned", jobs.length],
-    ...statuses.map((s) => [s.name, s.count]),
+    ["Total assigned", Number(stats.totalAssigned ?? jobs.length)],
+    ["New assigned", Number(stats.newAssigned ?? 0)],
+    ["Scheduled pickups", Number(stats.scheduled ?? 0)],
+    ["Collected", Number(stats.collected ?? 0)],
+    ["Completed", Number(stats.completed ?? 0)],
     ["Waste collected", `${totalWeight.toFixed(1)} kg`],
   ];
   const day = (j: Job) => (j.confirmedDate || j.preferredDate).slice(0, 10);

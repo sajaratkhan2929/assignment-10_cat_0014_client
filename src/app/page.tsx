@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { API_URL } from "@/services/api";
+import CategoryGrid from "@/components/CategoryGrid";
+import PublicNav from "@/components/PublicNav";
 import { authClient } from "@/services/auth-client";
 
-type Category = { _id: string; name: string; description: string; pricePerKg: number };
 type Area = { _id: string; name: string; city: string };
 
 const reasons = [
@@ -19,12 +20,10 @@ const tips = [
   ["Keep paper dry", "Wet or oily paper is much harder to recycle."],
   ["Separate e-waste", "Batteries and devices should never go in with household waste."],
 ];
-const tints = ["bg-teal-100", "bg-amber-100", "bg-sky-100", "bg-rose-100"];
 const wrap = "mx-auto max-w-6xl px-6 py-16";
 const pill = "rounded-full px-6 py-3 font-semibold";
 
 export default function Home() {
-  const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const { data: session } = authClient.useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
@@ -35,7 +34,6 @@ export default function Home() {
     fetch(`${API_URL}/public/home`)
       .then((res) => res.json())
       .then(({ data }) => {
-        setCategories(data.categories);
         setAreas(data.areas);
       })
       .catch(() => {});
@@ -43,27 +41,7 @@ export default function Home() {
 
   return (
     <div className="scroll-smooth bg-stone-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Link href="/" className="text-xl font-bold text-teal-800">♻️ GreenLoop</Link>
-          <nav className="flex flex-wrap gap-5 text-sm">
-            <Link href="/">Home</Link>
-            <Link href="/about">About Us</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/categories">Categories</Link>
-          </nav>
-          <div className="flex items-center gap-4 text-sm font-medium">
-            {session ? (
-              <Link href={dashboard} className="rounded-full bg-teal-800 px-4 py-2 text-white">Dashboard</Link>
-            ) : (
-              <>
-                <Link href="/login">Log in</Link>
-                <Link href="/register" className="rounded-full bg-teal-800 px-4 py-2 text-white">Register</Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      <PublicNav />
 
       {/* Put your own photo at public/hero.jpg */}
       <section className="bg-teal-950 bg-cover bg-center text-white"
@@ -78,28 +56,14 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href={pickup} className={`${pill} bg-amber-400 text-slate-900`}>Request Waste Pickup</Link>
-            <a href="#services" className={`${pill} border border-white`}>Explore Services</a>
+            <Link href="/services" className={`${pill} border border-white`}>Explore Services</Link>
           </div>
         </div>
       </section>
 
       <section id="categories" className={wrap}>
         <h2 className="text-3xl font-bold">What we collect</h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c, i) => (
-            <article key={c._id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
-              <div className={`${tints[i % tints.length]} py-8 text-center text-4xl font-bold text-teal-900`}>{c.name[0]}</div>
-              <div className="flex-1 p-4">
-                <h3 className="font-semibold">{c.name}</h3>
-                <p className="text-sm text-teal-700">৳{c.pricePerKg}/kg</p>
-                <details className="mt-2 text-sm text-slate-600">
-                  <summary className="cursor-pointer font-medium">Learn more</summary>
-                  {c.description}
-                </details>
-              </div>
-            </article>
-          ))}
-        </div>
+        <div className="mt-8"><CategoryGrid /></div>
       </section>
 
       <section id="services" className="bg-sage/40">
@@ -176,7 +140,7 @@ export default function Home() {
           <div className="flex flex-col gap-1">
             <Link href="/about">About Us</Link>
             <Link href="/services">Services</Link>
-            <Link href="/categories">Waste categories</Link>
+            <Link href="/waste-categories">Waste categories</Link>
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms</Link>
           </div>

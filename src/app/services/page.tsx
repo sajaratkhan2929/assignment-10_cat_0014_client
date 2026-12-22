@@ -1,3 +1,4 @@
+import CategoryGrid from "@/components/CategoryGrid";
 import PublicShell from "@/components/PublicShell";
 
 export default function Page() {
@@ -19,6 +20,8 @@ export default function Page() {
         <h2 className="font-semibold">Recycling records</h2>
         <p className="mt-1 text-sm">See how much of your waste was recyclable after processing.</p>
       </section>
+      <h2 className="pt-6 text-2xl font-bold">What you can send us</h2>
+      <CategoryGrid />
     </PublicShell>
   );
 }

@@ -35,7 +35,7 @@ export default function OperatorOverviewPage() {
   if (error) return <p className="text-red-700">{error}</p>;
   if (!jobs || !stats) return <p>Loading dashboard...</p>;
 
-  const categories = (stats.categories ?? []).map((item: { _id: string; weight: number }) => ({
+  const categories: { name: string; weight: number }[] = (stats.categories ?? []).map((item: { _id: string; weight: number }) => ({
     name: item._id,
     weight: item.weight,
   }));

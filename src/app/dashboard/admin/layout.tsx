@@ -1,16 +1,19 @@
-import { authClient } from "@/services/auth-client";
-import { redirect } from "next/navigation";
+"use client";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { data: session } = await authClient.getSession();
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "@/lib/auth-client";
 
-  if (!session || session.user.role !== "admin") {
-    redirect("/dashboard");
-  }
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
+  const user = session?.user as { role?: string } | undefined;
+  const allowed = user?.role === "ADMIN";
 
+  useEffect(() => {
+    if (!isPending && !allowed) router.replace("/dashboard");
+  }, [isPending, allowed, router]);
+
+  if (isPending || !allowed) return <p className="p-6">Loading...</p>;
   return <div className="p-6 bg-slate-50 min-h-screen">{children}</div>;
 }

@@ -8,7 +8,7 @@ import { useSession } from "@/lib/auth-client";
 
 const links = [
   { href: "/operator/dashboard", label: "Dashboard" },
-  { href: "/operator/requests", label: "Manage Requests" },
+  { href: "/operator/requests", label: "Requests" },
   { href: "/operator/recycling", label: "Recycling" },
   { href: "/dashboard/notifications", label: "Notifications" },
   { href: "/dashboard/chat", label: "AI assistant" },

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/services/auth-client";
 import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
-  const router = useRouter();
+  const [role, setRole] = useState("CUSTOMER");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -28,7 +27,16 @@ export default function LoginPage() {
       if (result.error) {
         setError(result.error.message || "Failed to sign in");
       } else {
-        router.push("/dashboard");
+        const session = await authClient.getSession();
+        const actual = (session.data?.user as { role?: string } | undefined)?.role || "CUSTOMER";
+        if (actual !== role) {
+          await authClient.signOut();
+          setError(`This account is not ${role === "ADMIN" || role === "OPERATOR" ? "an" : "a"} ${role.toLowerCase()} account.`);
+          return;
+        }
+        const home = { ADMIN: "/dashboard/admin", OPERATOR: "/dashboard/operator" }[actual] || "/dashboard";
+        // A full page load makes every screen read the new session
+        window.location.assign(home);
       }
     } catch (err) {
       setError("An unexpected error occurred");
@@ -55,6 +63,15 @@ export default function LoginPage() {
         )}
 
         <form className="space-y-4" onSubmit={handleLogin}>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Sign in as
+            <select value={role} onChange={(e) => setRole(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm normal-case text-slate-900">
+              <option value="CUSTOMER">Customer</option>
+              <option value="OPERATOR">Operator</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </label>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
               Email Address

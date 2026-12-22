@@ -1,109 +1,130 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchWithAuth } from "@/services/api";
 
-type Request = {
+type Job = {
   _id: string;
   requestNumber: string;
   customerName: string;
-  customerPhone?: string;
   pickupAddress: string;
   preferredDate: string;
+  confirmedDate?: string;
+  confirmedTimeSlot?: string;
   timeSlot: string;
-  instructions?: string;
-  items: { category: string; categoryName: string; estimatedWeight: number }[];
   status: string;
-  finalFee?: number;
+  items: { categoryName: string; actualWeight?: number }[];
 };
 
-const box = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
-const card = "space-y-3 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm";
-const green = "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white";
+const colors = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed"];
+const card = "rounded-2xl bg-white p-5 shadow-sm";
 
-export default function OperatorDashboardPage() {
-  const [requests, setRequests] = useState<Request[]>([]);
-  const [message, setMessage] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      setRequests((await fetchWithAuth("/requests/assigned")).data);
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Could not load requests");
-    }
-  }, []);
+export default function OperatorOverviewPage() {
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchWithAuth("/requests/assigned")
+      .then(({ data }) => setJobs(data))
+      .catch((e) => setError(e.message));
+  }, []);
 
-  const send = async (url: string, body: object) => {
-    setMessage("");
-    try {
-      const result = await fetchWithAuth(url, { method: "PATCH", body: JSON.stringify(body) });
-      setMessage(result.message);
-      await load();
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Something went wrong");
-    }
-  };
+  if (error) return <p className="text-red-700">{error}</p>;
+  if (!jobs) return <p>Loading dashboard...</p>;
 
-  const schedule = (e: React.FormEvent<HTMLFormElement>, id: string) => {
-    e.preventDefault();
-    send(`/requests/${id}/schedule`, Object.fromEntries(new FormData(e.currentTarget)));
-  };
+  const count = (...statuses: string[]) => jobs.filter((j) => statuses.includes(j.status)).length;
 
-  const collect = (e: React.FormEvent<HTMLFormElement>, r: Request) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const weights = Object.fromEntries(r.items.map((i) => [i.category, Number(data.get(i.category))]));
-    if (confirm("Save these weights? They cannot be changed later.")) {
-      send(`/requests/${r._id}/collect`, { weights, notes: data.get("notes") });
-    }
-  };
+  const weights: Record<string, number> = {};
+  jobs.forEach((j) =>
+    j.items.forEach((i) => {
+      if (i.actualWeight) weights[i.categoryName] = (weights[i.categoryName] ?? 0) + i.actualWeight;
+    }),
+  );
+  const categories = Object.entries(weights).map(([name, weight]) => ({ name, weight }));
+  const totalWeight = categories.reduce((n, c) => n + c.weight, 0);
+
+  const statuses = [
+    { name: "New", count: count("APPROVED") },
+    { name: "Scheduled", count: count("SCHEDULED") },
+    { name: "Collected", count: count("COLLECTED", "AWAITING_PAYMENT", "PAID") },
+    { name: "Completed", count: count("COMPLETED") },
+  ];
+  const cards = [
+    ["Total assigned", jobs.length],
+    ...statuses.map((s) => [s.name, s.count]),
+    ["Waste collected", `${totalWeight.toFixed(1)} kg`],
+  ];
+  const day = (j: Job) => (j.confirmedDate || j.preferredDate).slice(0, 10);
+  const upcoming = jobs
+    .filter((j) => ["APPROVED", "SCHEDULED"].includes(j.status))
+    .sort((a, b) => day(a).localeCompare(day(b)));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold">Operator Dashboard</h1>
-      {message && <p className="rounded-lg bg-slate-200 p-3 text-sm">{message}</p>}
-      {requests.length === 0 && <p>No assigned requests.</p>}
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Field work</h1>
+        <p className="text-sm text-slate-500">Your assigned pickups and collections</p>
+      </div>
 
-      {requests.map((r) => (
-        <div key={r._id} className={card}>
-          <p className="font-semibold">{r.requestNumber} · {r.status}</p>
-          <p className="text-sm">{r.customerName} {r.customerPhone}, {r.pickupAddress}</p>
-          <p className="text-sm">Preferred: {r.preferredDate.slice(0, 10)}, {r.timeSlot}</p>
-          <p className="text-sm">{r.items.map((i) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
-          {r.instructions && <p className="text-sm">Note: {r.instructions}</p>}
-          {r.finalFee !== undefined && <p className="font-semibold">Final fee: ৳{r.finalFee}</p>}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map(([label, value]) => (
+          <div key={label} className={`${card} border-l-4 border-teal-700`}>
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className="text-2xl font-bold">{value}</p>
+          </div>
+        ))}
+      </div>
 
-          {["APPROVED", "SCHEDULED"].includes(r.status) && (
-            <form onSubmit={(e) => schedule(e, r._id)} className="grid gap-2 sm:grid-cols-3">
-              <input className={box} type="date" name="confirmedDate" required
-                min={new Date().toLocaleDateString("en-CA")} defaultValue={r.preferredDate.slice(0, 10)} />
-              <select className={box} name="confirmedTimeSlot" defaultValue={r.timeSlot}>
-                <option>9 AM - 12 PM</option>
-                <option>12 PM - 3 PM</option>
-                <option>3 PM - 6 PM</option>
-              </select>
-              <button className={green}>Confirm schedule</button>
-            </form>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={card}>
+          <h2 className="mb-3 font-semibold">Collection progress</h2>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={statuses}>
+              <XAxis dataKey="name" />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Bar dataKey="count" name="Requests" fill="#0f766e" radius={[6, 6, 0, 0]} maxBarSize={48} />
+            </BarChart>
+          </ResponsiveContainer>
+        </section>
+
+        <section className={card}>
+          <h2 className="mb-3 font-semibold">Collected by category (kg)</h2>
+          {categories.length === 0 ? <p className="text-sm text-slate-500">No data yet.</p> : (
+            <ResponsiveContainer width="100%" height={240}>
+              <PieChart>
+                <Pie data={categories} dataKey="weight" nameKey="name" innerRadius={50} outerRadius={80}>
+                  {categories.map((c, i) => <Cell key={c.name} fill={colors[i % colors.length]} />)}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
           )}
+        </section>
+      </div>
 
-          {r.status === "SCHEDULED" && (
-            <form onSubmit={(e) => collect(e, r)} className="space-y-2">
-              {r.items.map((i) => (
-                <label key={i.category} className="block text-sm">
-                  {i.categoryName} actual kg
-                  <input className={box} type="number" name={i.category} min="0" step="0.1" required />
-                </label>
-              ))}
-              <textarea className={box} name="notes" placeholder="Collection notes (optional)" />
-              <button className={green}>Save collection</button>
-            </form>
-          )}
+      <section className={card}>
+        <div className="mb-3 flex justify-between">
+          <h2 className="font-semibold">Upcoming pickups</h2>
+          <Link href="/dashboard/operator/requests" className="text-sm font-semibold text-teal-700">Manage</Link>
         </div>
-      ))}
+        {upcoming.length === 0 && <p className="text-sm text-slate-500">No upcoming pickups.</p>}
+        {upcoming.map((j) => (
+          <div key={j._id} className="flex flex-wrap justify-between gap-3 border-t py-3 text-sm">
+            <div>
+              <p className="font-medium">{j.requestNumber} · {j.customerName}</p>
+              <p className="text-slate-500">{j.pickupAddress}</p>
+            </div>
+            <div className="text-right">
+              <p>{day(j)}, {j.confirmedTimeSlot || j.timeSlot}</p>
+              <p className="text-slate-500">{j.status}</p>
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

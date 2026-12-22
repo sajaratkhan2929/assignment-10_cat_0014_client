@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { authClient } from "@/services/auth-client";
 import { fetchWithAuth } from "@/services/api";
 
 export default function DashboardPage() {
@@ -70,12 +71,7 @@ export default function DashboardPage() {
             >
               Profile
             </Link>
-            <Link
-              href="/login"
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
-            >
-              Sign Out
-            </Link>
+            <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">Sign Out</button>
           </div>
         </div>
       </header>

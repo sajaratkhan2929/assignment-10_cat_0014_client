@@ -1,133 +1,129 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchWithAuth } from "@/services/api";
 
-type Operator = { _id: string; name: string; isActive?: boolean };
-type Request = {
-  _id: string;
-  requestNumber: string;
-  customerName: string;
-  items: { categoryName: string; estimatedWeight: number }[];
-  pickupAddress: string;
-  preferredDate: string;
-  estimatedFee: number;
-  status: string;
-  assignedOperator?: string;
+type Stats = {
+  customers: number;
+  operators: number;
+  statuses: { _id: string; count: number }[];
+  monthly: { _id: string; count: number }[];
+  categories: { _id: string; weight: number }[];
+  recycling: { collected: number; recycled: number }[];
+  revenue: { _id: string; amount: number }[];
+  recent: { _id: string; requestNumber: string; customerName: string; status: string; estimatedFee: number; finalFee?: number }[];
 };
 
-const box = "rounded-lg border border-slate-300 px-3 py-2 text-sm";
-const card = "rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-3";
-const green = "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
-const red = "rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600";
-const empty = { name: "", email: "", phone: "", password: "" };
+const colors = ["#0f766e", "#f59e0b", "#2563eb", "#db2777", "#65a30d", "#7c3aed", "#dc2626", "#0891b2", "#64748b"];
+const card = "rounded-2xl bg-white p-5 shadow-sm";
 
-export default function AdminDashboardPage() {
-  const [requests, setRequests] = useState<Request[]>([]);
-  const [operators, setOperators] = useState<Operator[]>([]);
-  const [chosen, setChosen] = useState<Record<string, string>>({});
-  const [form, setForm] = useState(empty);
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+function Chart({ title, empty, children }: { title: string; empty: boolean; children: React.ReactElement }) {
+  return (
+    <section className={card}>
+      <h2 className="mb-3 font-semibold">{title}</h2>
+      {empty ? <p className="text-sm text-slate-500">No data yet.</p> : (
+        <ResponsiveContainer width="100%" height={240}>{children}</ResponsiveContainer>
+      )}
+    </section>
+  );
+}
 
-  const load = useCallback(async () => {
-    try {
-      const [r, o] = await Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")]);
-      setRequests(r.data);
-      setOperators(o.data);
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Could not load data");
-    }
-  }, []);
+export default function AdminOverviewPage() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    load();
-  }, [load]);
+    fetchWithAuth("/stats/admin")
+      .then(({ data }) => setStats(data))
+      .catch((e) => setError(e.message));
+  }, []);
 
-  const send = async (url: string, method: string, body: object) => {
-    setBusy(true);
-    setMessage("");
-    try {
-      const result = await fetchWithAuth(url, { method, body: JSON.stringify(body) });
-      setMessage(result.message);
-      await load();
-      return true;
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Something went wrong");
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
+  if (error) return <p className="text-red-700">{error}</p>;
+  if (!stats) return <p>Loading dashboard...</p>;
 
-  const addOperator = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (await send("/operators", "POST", form)) setForm(empty);
-  };
+  const count = (status: string) => stats.statuses.find((s) => s._id === status)?.count ?? 0;
+  const total = stats.statuses.reduce((n, s) => n + s.count, 0);
+  const collected = stats.categories.reduce((n, c) => n + c.weight, 0);
+  const revenue = stats.revenue.reduce((n, r) => n + r.amount, 0);
+  const processed = stats.recycling[0] ?? { collected: 0, recycled: 0 };
+  const split = [
+    { name: "Recycled", value: processed.recycled },
+    { name: "Non-recyclable", value: Math.max(processed.collected - processed.recycled, 0) },
+  ];
+  const cards = [
+    ["Customers", stats.customers],
+    ["Operators", stats.operators],
+    ["Total requests", total],
+    ["Pending requests", count("REQUESTED")],
+    ["Scheduled pickups", count("SCHEDULED")],
+    ["Completed", count("COMPLETED")],
+    ["Waste collected", `${collected.toFixed(1)} kg`],
+    ["Total recycled", `${processed.recycled.toFixed(1)} kg`],
+    ["Total revenue", `৳${revenue.toFixed(2)}`],
+  ];
 
-  const reject = (id: string) => {
-    const reason = prompt("Why are you rejecting this request?");
-    if (reason) send(`/requests/${id}/reject`, "PATCH", { reason });
-  };
-
-  const active = operators.filter((o) => o.isActive !== false);
+  const pie = (data: object[], value: string, name: string) => (
+    <PieChart>
+      <Pie data={data} dataKey={value} nameKey={name} innerRadius={50} outerRadius={80}>
+        {data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}
+      </Pie>
+      <Tooltip />
+      <Legend />
+    </PieChart>
+  );
+  const bars = (data: object[], key: string, label: string, color: string) => (
+    <BarChart data={data}>
+      <XAxis dataKey="_id" />
+      <YAxis allowDecimals={false} />
+      <Tooltip />
+      <Bar dataKey={key} name={label} fill={color} radius={[6, 6, 0, 0]} maxBarSize={48} />
+    </BarChart>
+  );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-      {message && <p className="rounded-lg bg-slate-200 p-3 text-sm">{message}</p>}
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Operations overview</h1>
+        <p className="text-sm text-slate-500">Live figures from your collection records</p>
+      </div>
 
-      <form onSubmit={addOperator} className={card}>
-        <h2 className="font-semibold">Create Operator ({operators.length} so far)</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(Object.keys(empty) as (keyof typeof empty)[]).map((key) => (
-            <input
-              key={key}
-              className={box}
-              required
-              minLength={key === "password" || key === "phone" ? 8 : 2}
-              type={key === "email" ? "email" : key === "password" ? "password" : "text"}
-              autoComplete={key === "password" ? "new-password" : "off"}
-              placeholder={key === "password" ? "Temporary password" : key[0].toUpperCase() + key.slice(1)}
-              value={form[key]}
-              onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-            />
-          ))}
-        </div>
-        <button className={green} disabled={busy}>Create Operator</button>
-      </form>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map(([label, value]) => (
+          <div key={label} className={`${card} border-l-4 border-teal-700`}>
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className="text-2xl font-bold">{value}</p>
+          </div>
+        ))}
+      </div>
 
-      <h2 className="font-semibold">Collection requests ({requests.length})</h2>
-      {requests.map((r) => (
-        <div key={r._id} className={card}>
-          <p className="font-semibold">{r.requestNumber} · {r.status}</p>
-          <p className="text-sm">{r.customerName}, {r.pickupAddress}, {r.preferredDate.slice(0, 10)}</p>
-          <p className="text-sm">{r.items.map((i) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
-          <p className="text-sm">Estimated fee: ৳{r.estimatedFee}</p>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Chart title="Monthly requests" empty={!total}>{bars(stats.monthly, "count", "Requests", "#0f766e")}</Chart>
+        <Chart title="Monthly revenue (৳)" empty={!revenue}>{bars(stats.revenue, "amount", "Revenue", "#f59e0b")}</Chart>
+        <Chart title="Collected by category (kg)" empty={!collected}>{pie(stats.categories, "weight", "_id")}</Chart>
+        <Chart title="Recycled vs non-recyclable" empty={!processed.collected}>{pie(split, "value", "name")}</Chart>
+        <Chart title="Request status" empty={!total}>{pie(stats.statuses, "count", "_id")}</Chart>
 
-          {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
-            <div className="flex flex-wrap gap-2">
-              <select
-                className={box}
-                value={chosen[r._id] ?? r.assignedOperator ?? ""}
-                onChange={(e) => setChosen({ ...chosen, [r._id]: e.target.value })}
-              >
-                <option value="">Select Operator</option>
-                {active.map((o) => <option key={o._id} value={o._id}>{o.name}</option>)}
-              </select>
-              <button
-                type="button"
-                className={green}
-                disabled={busy || !(chosen[r._id] ?? r.assignedOperator)}
-                onClick={() => send(`/requests/${r._id}/approve`, "PATCH", { operatorId: chosen[r._id] ?? r.assignedOperator })}
-              >
-                {r.status === "REQUESTED" ? "Approve" : "Reassign"}
-              </button>
-              <button type="button" className={red} disabled={busy} onClick={() => reject(r._id)}>Reject</button>
+        <section className={card}>
+          <div className="mb-3 flex justify-between">
+            <h2 className="font-semibold">Recent requests</h2>
+            <Link href="/dashboard/admin/requests" className="text-sm font-semibold text-teal-700">View all</Link>
+          </div>
+          {stats.recent.map((r) => (
+            <div key={r._id} className="flex justify-between gap-3 border-t py-2 text-sm">
+              <div>
+                <p className="font-medium">{r.requestNumber}</p>
+                <p className="text-slate-500">{r.customerName}</p>
+              </div>
+              <div className="text-right">
+                <p>{r.status}</p>
+                <p className="text-slate-500">৳{r.finalFee ?? r.estimatedFee}</p>
+              </div>
             </div>
-          )}
-        </div>
-      ))}
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

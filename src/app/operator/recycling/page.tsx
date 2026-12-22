@@ -34,7 +34,7 @@ export default function RecyclingPage() {
       category,
       recyclableWeight: Number(f.get("yes")),
       nonRecyclableWeight: Number(f.get("no")),
-      centerName: String(f.get("center") || "") || undefined,
+      centerId: String(f.get("center") || "") || undefined,
       notes: String(f.get("notes") || "") || undefined,
     });
   };
@@ -57,7 +57,9 @@ export default function RecyclingPage() {
                   <input className={box} type="number" name="no" min="0" step="any" placeholder="Non-recyclable kg" defaultValue={i.nonRecyclableWeight} required />
                   <select className={box} name="center" aria-label="Recycling center" defaultValue={i.centerName ?? ""}>
                     <option value="">No recycling center</option>
-                    {centers.map((c) => <option key={c._id}>{c.name}</option>)}
+                    {centers
+                      .filter((c) => !Array.isArray(c.acceptedCategories) || c.acceptedCategories.length === 0 || c.acceptedCategories.some((category: any) => String(category._id ?? category) === String(i.category)))
+                      .map((c) => <option key={c._id} value={c._id}>{c.name}{c.city ? ` — ${c.city}` : ""}</option>) }
                   </select>
                   <input className={box} name="notes" placeholder="Processing notes" defaultValue={i.processingNotes} />
                   <button className="rounded-xl bg-primary px-3 py-2 font-semibold text-white">Save {i.categoryName}</button>

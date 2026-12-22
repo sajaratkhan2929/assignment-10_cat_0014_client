@@ -10,6 +10,8 @@ const links = [
   { href: "/operator/dashboard", label: "Overview" },
   { href: "/operator/requests", label: "My Collections" },
   { href: "/operator/recycling", label: "Recycling" },
+  { href: "/dashboard/notifications", label: "Notifications" },
+  { href: "/dashboard/chat", label: "AI assistant" },
   { href: "/dashboard/profile", label: "Profile" },
 ];
 

@@ -34,7 +34,7 @@ export default function LoginPage() {
           setError(`This account is not ${role === "ADMIN" || role === "OPERATOR" ? "an" : "a"} ${role.toLowerCase()} account.`);
           return;
         }
-        const home = { ADMIN: "/dashboard/admin", OPERATOR: "/operator/dashboard" }[actual] || "/dashboard";
+        const home = { ADMIN: "/admin/dashboard", OPERATOR: "/operator/dashboard" }[actual] || "/dashboard";
         // A full page load makes every screen read the new session
         window.location.assign(home);
       }

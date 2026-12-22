@@ -69,6 +69,11 @@ export default function RequestDetailsPage() {
           </p>
         ))}
       </div>
+      <div className="flex flex-wrap gap-2">
+        {[...r.items.map((i: any) => i.imageUrl), r.proofImageUrl].filter(Boolean).map((src: string) => (
+          <a key={src} href={src} target="_blank" rel="noreferrer"><img src={src} alt="Waste or collection photo" className="h-24 rounded-xl object-cover" /></a>
+        ))}
+      </div>
       <dl className={card}>
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 border-b py-2 last:border-0">

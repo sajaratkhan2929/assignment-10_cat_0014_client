@@ -1,5 +1,7 @@
 "use client";
 
+import ImageUpload from "@/components/ImageUpload";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -63,7 +65,7 @@ export default function OperatorDashboardPage() {
     const data = new FormData(e.currentTarget);
     const weights = Object.fromEntries(r.items.map((i) => [i.category, Number(data.get(i.category))]));
     if (confirm("Save these weights? They cannot be changed later.")) {
-      send(`/requests/${r._id}/collect`, { weights, notes: data.get("notes") });
+      send(`/requests/${r._id}/collect`, { weights, notes: data.get("notes"), proofImageUrl: data.get("proofImageUrl") || undefined });
     }
   };
 
@@ -104,6 +106,7 @@ export default function OperatorDashboardPage() {
                 </label>
               ))}
               <textarea className={box} name="notes" placeholder="Collection notes (optional)" />
+              <ImageUpload name="proofImageUrl" label="Collection proof photo (optional)" />
               <button className={green}>Save collection</button>
             </form>
           )}

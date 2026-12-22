@@ -1,12 +1,14 @@
 "use client";
 
+import ImageUpload from "@/components/ImageUpload";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
 
 type Category = { _id: string; name: string; description: string; pricePerKg: number; isActive: boolean };
 type Area = { _id: string; name: string; city: string; isActive: boolean };
-type Item = { estimatedWeight: string; description: string };
+type Item = { estimatedWeight: string; description: string; imageUrl?: string };
 
 const box = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
 const card = "space-y-3 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm";
@@ -64,6 +66,7 @@ export default function RequestPickupPage() {
             category: c._id,
             estimatedWeight: Number(items[c._id].estimatedWeight),
             description: items[c._id].description || undefined,
+            imageUrl: items[c._id].imageUrl,
           })),
         }),
       });
@@ -127,6 +130,7 @@ export default function RequestPickupPage() {
                       value={items[c._id].estimatedWeight} onChange={(e) => setItem(c._id, { estimatedWeight: e.target.value })} />
                     <input className={box} placeholder="Description (optional)"
                       value={items[c._id].description} onChange={(e) => setItem(c._id, { description: e.target.value })} />
+                    <ImageUpload label="Waste photo (optional)" value={items[c._id].imageUrl} onChange={(imageUrl) => setItem(c._id, { imageUrl })} />
                   </div>
                 )}
               </div>

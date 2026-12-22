@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
         <section className={card}>
           <div className="mb-3 flex justify-between">
             <h2 className="font-semibold">Recent requests</h2>
-            <Link href="/dashboard/admin/requests" className="text-sm font-semibold text-teal-700">View all</Link>
+            <Link href="/admin/requests" className="text-sm font-semibold text-teal-700">View all</Link>
           </div>
           {stats.recent.map((r) => (
             <div key={r._id} className="flex justify-between gap-3 border-t py-2 text-sm">

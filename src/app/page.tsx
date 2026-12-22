@@ -28,7 +28,7 @@ export default function Home() {
   const [areas, setAreas] = useState<Area[]>([]);
   const { data: session } = authClient.useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
-  const dashboard = role === "ADMIN" ? "/dashboard/admin" : role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
+  const dashboard = role === "ADMIN" ? "/admin/dashboard" : role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
   const pickup = session ? dashboard : "/register";
 
   useEffect(() => {
@@ -47,10 +47,10 @@ export default function Home() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Link href="/" className="text-xl font-bold text-teal-800">♻️ GreenLoop</Link>
           <nav className="flex flex-wrap gap-5 text-sm">
-            <a href="#">Home</a>
-            <a href="#about">About Us</a>
-            <a href="#services">Services</a>
-            <a href="#categories">Categories</a>
+            <Link href="/">Home</Link>
+            <Link href="/about">About Us</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/categories">Categories</Link>
           </nav>
           <div className="flex items-center gap-4 text-sm font-medium">
             {session ? (
@@ -174,13 +174,16 @@ export default function Home() {
             <p>Waste collection and recycling made easier.</p>
           </div>
           <div className="flex flex-col gap-1">
-            <a href="#about">About Us</a>
-            <a href="#services">Services</a>
-            <a href="#categories">Waste categories</a>
+            <Link href="/about">About Us</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/categories">Waste categories</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms</Link>
           </div>
           <div>
             <p>hello@greenloop.example</p>
             <p>+880 1700-000000</p>
+            <p><a href="https://facebook.com">Facebook</a> | <a href="https://linkedin.com">LinkedIn</a></p>
           </div>
         </div>
         <p className="mt-8 text-center">© {new Date().getFullYear()} GreenLoop</p>

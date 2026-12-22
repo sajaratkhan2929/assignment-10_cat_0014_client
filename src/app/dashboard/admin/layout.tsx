@@ -32,7 +32,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-stone-100 md:flex">
       <aside className="space-y-6 bg-primary p-5 text-ivory md:w-60 md:shrink-0">
-        <p className="text-xl font-bold text-white">♻️ GreenLoop</p>
+        <Link href="/" className="block text-xl font-bold text-white hover:text-secondary">♻️ GreenLoop</Link>
+        <Link href="/" className="flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-medium text-ivory transition hover:bg-white/10">← Home page</Link>
         <nav className="flex flex-wrap gap-2 md:flex-col">
           {links.map((l) => (
             <Link key={l.href} href={l.href}

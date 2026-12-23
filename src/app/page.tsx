@@ -132,7 +132,7 @@ export default function Home() {
         <Link href={pickup} className={`${pill} mt-6 inline-block bg-primary text-white`}>Book a pickup</Link>
       </section>
 
-      <SiteFooter />ooter>
+      <SiteFooter />
     </div>
   );
 }

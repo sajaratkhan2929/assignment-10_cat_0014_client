@@ -22,15 +22,15 @@ export default function CategoryGrid() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((c) => (
-        <article key={c._id} className="flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm">
+        <article key={c._id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm">
           <img src={c.imageUrl} alt={c.name} className="h-40 w-full bg-sage object-cover" />
-          <div className="flex flex-1 flex-col gap-2 p-4 text-sm">
-            <h3 className="text-base font-semibold">{c.name}</h3>
+          <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 text-sm">
+            <h3 className="break-words text-base font-semibold [overflow-wrap:anywhere]">{c.name}</h3>
             <p className="font-semibold text-primary">৳{c.pricePerKg} per kg</p>
             <details>
               <summary className="cursor-pointer font-medium">Learn more</summary>
-              <p className="mt-1">{c.description}</p>
-              {c.examples?.length > 0 && <p className="mt-1">Accepted: {c.examples.join(", ")}</p>}
+              <p className="mt-1 break-words [overflow-wrap:anywhere]">{c.description}</p>
+              {c.examples?.length > 0 && <p className="mt-1 break-words [overflow-wrap:anywhere]">Accepted: {c.examples.join(", ")}</p>}
             </details>
             <Link href="/dashboard/request-pickup" className="mt-auto font-semibold text-primary underline">Request pickup</Link>
           </div>

@@ -14,9 +14,9 @@ const links = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/areas", label: "Service areas" },
   { href: "/admin/recycling-centers", label: "Recycling centers" },
-  { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/chat", label: "AI assistant" },
-  { href: "/dashboard/profile", label: "Profile" },
+  { href: "/admin/notifications", label: "Notifications" },
+  { href: "/admin/ai-assistance", label: "AI assistant" },
+  { href: "/admin/profile", label: "Profile" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

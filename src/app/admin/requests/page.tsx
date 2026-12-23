@@ -17,10 +17,21 @@ export default function AdminRequestsPage() {
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const load = () => Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")])
-    .then(([r, o]) => { setRequests(r.data); setOperators(o.data); })
-    .catch((e) => setMessage(e.message));
+  const load = async () => {
+    setLoading(true);
+    setMessage("");
+    try {
+      const [r, o] = await Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")]);
+      setRequests(r.data);
+      setOperators(o.data);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Unable to load collection requests.");
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => { load(); }, []);
 
   const send = async (r: any) => {
@@ -91,8 +102,9 @@ export default function AdminRequestsPage() {
           <option value="oldest">Oldest first</option>
         </select>
       </div>
+      {loading && <p className="rounded-xl border bg-white p-5 text-sm text-slate-600" role="status">Loading collection requests...</p>}
       {message && <p className="rounded-xl bg-white p-3 text-sm" role="status">{message}</p>}
-      {shown.length === 0 && <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">No matching requests.</p>}
+      {!loading && !message && shown.length === 0 && <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">No matching requests.</p>}
       {shown.map((r) => {
         const assigned = getOperator(r);
         const assignedOperatorId = String(r.assignedOperator?._id || r.assignedOperator?.id || r.assignedOperator || "");

@@ -47,10 +47,10 @@ export default function RecyclingPage() {
       {jobs.length === 0 && <p className="text-sm text-slate-500">Paid requests appear here.</p>}
       {jobs.map((j) => (
         <section key={j._id} className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
-          <h2 className="font-semibold">{j.requestNumber} <span className={statusClass(j.status)}>{j.status}</span></h2>
+          <h2 className="flex min-w-0 flex-wrap items-center gap-2 font-semibold"><span className="break-all">{j.requestNumber}</span><span className={statusClass(j.status)}>{j.status}</span></h2>
           {j.items.map((i: any) => (
             <div key={i.category} className="border-t pt-3">
-              <p className="mb-2">{i.categoryName}: {i.actualWeight} kg collected, {i.processingStatus ?? "PENDING"}</p>
+              <p className="mb-2 break-words">{i.categoryName}: {i.actualWeight} kg collected, {i.processingStatus ?? "PENDING"}</p>
               {j.status === "PAID" ? (
                 <form onSubmit={(e) => save(e, j._id, i.category)} className="grid gap-2 sm:grid-cols-2">
                   <input className={box} type="number" name="yes" min="0" step="any" placeholder="Recyclable kg" defaultValue={i.recyclableWeight} required />
@@ -68,7 +68,7 @@ export default function RecyclingPage() {
             </div>
           ))}
           {j.status === "PAID" && j.items.every((i: any) => i.processingStatus === "PROCESSED") && (
-            <button type="button" onClick={() => send(`/requests/${j._id}/complete`, {})} className="rounded-xl bg-primary px-4 py-2 font-semibold text-white">Mark request completed</button>
+            <button type="button" onClick={() => send(`/requests/${j._id}/complete`, {})} className="w-full rounded-xl bg-primary px-4 py-2 font-semibold text-white sm:w-auto">Mark request completed</button>
           )}
         </section>
       ))}

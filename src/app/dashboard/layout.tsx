@@ -34,12 +34,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen bg-ivory md:flex">
-      <aside className="flex flex-col gap-6 bg-primary p-5 text-ivory md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0">
+      <aside className="flex min-w-0 flex-col gap-4 bg-primary p-4 text-ivory sm:p-5 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:gap-6">
         <Link href="/" className="font-heading text-xl font-bold text-white">♻️ GreenLoop</Link>
-        <nav className="flex flex-wrap gap-2 md:flex-col">
+        <nav className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-2 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
           {links.map(([href, label]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className={`rounded-xl px-3 py-2.5 text-sm ${path === href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
+              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm ${path === href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
               {label}
             </Link>
           ))}

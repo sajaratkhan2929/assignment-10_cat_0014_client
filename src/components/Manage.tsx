@@ -44,30 +44,30 @@ export default function Manage({ title, url, fields }: { title: string; url: str
       form.reset();
     }
   };
-  const box = "rounded-xl border bg-white px-3 py-2 text-sm";
+  const box = "min-w-0 w-full rounded-xl border bg-white px-3 py-2 text-sm";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {message && <p className="rounded-xl bg-white p-3 text-sm">{message}</p>}
-      <form key={editing?._id ?? "new"} onSubmit={submit} className="grid gap-2 rounded-2xl border bg-white p-4 sm:grid-cols-2">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-4">
+      <h1 className="break-words text-2xl font-bold">{title}</h1>
+      {message && <p className="break-words rounded-xl bg-white p-3 text-sm">{message}</p>}
+      <form key={editing?._id ?? "new"} onSubmit={submit} className="grid min-w-0 gap-2 rounded-2xl border bg-white p-3 sm:grid-cols-2 sm:p-4">
         {fields.map((f) => f.type === "image" ? (
           <ImageUpload key={f.key} name={f.key} label={f.label} value={editing?.[f.key]} />
         ) : (
           <input key={f.key} className={box} name={f.key} aria-label={f.label} placeholder={f.label} required step="any" min={0}
             type={f.type === "list" ? "text" : f.type ?? "text"} defaultValue={String(editing?.[f.key] ?? "")} />
         ))}
-        <button className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">{editing ? "Save changes" : "Add"}</button>
+        <button className="w-full rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white sm:w-auto">{editing ? "Save changes" : "Add"}</button>
         {editing && <button type="button" className={box} onClick={() => setEditing(null)}>Cancel</button>}
       </form>
       {rows.map((row) => (
-        <div key={row._id} className="rounded-2xl border bg-white p-4 text-sm">
-          <p className="font-semibold">{row.name} ({row.isActive ? "Active" : "Inactive"})</p>
-          <p className="text-slate-500">{fields.slice(1).map((f) => `${f.label}: ${row[f.key]}`).join(" | ")}</p>
-          <div className="mt-2 flex gap-4 font-semibold">
-            <button type="button" onClick={() => setEditing(row)}>Edit</button>
-            <button type="button" onClick={() => send(`${url}/${row._id}`, "PATCH", { isActive: !row.isActive })}>{row.isActive ? "Deactivate" : "Activate"}</button>
-            <button type="button" className="text-red-700" onClick={() => window.confirm(`Delete ${row.name}?`) && send(`${url}/${row._id}`, "DELETE")}>Delete</button>
+        <div key={row._id} className="min-w-0 rounded-2xl border bg-white p-3 text-sm sm:p-4">
+          <p className="break-words font-semibold">{row.name} ({row.isActive ? "Active" : "Inactive"})</p>
+          <p className="mt-1 break-words text-slate-500 [overflow-wrap:anywhere]">{fields.slice(1).map((f) => `${f.label}: ${Array.isArray(row[f.key]) ? row[f.key].join(", ") : row[f.key] ?? ""}`).join(" | ")}</p>
+          <div className="mt-3 flex flex-col gap-2 font-semibold sm:flex-row sm:flex-wrap sm:gap-4">
+            <button type="button" className="w-full rounded-lg border px-3 py-2 sm:w-auto sm:border-0 sm:px-0 sm:py-0" onClick={() => setEditing(row)}>Edit</button>
+            <button type="button" className="w-full rounded-lg border px-3 py-2 sm:w-auto sm:border-0 sm:px-0 sm:py-0" onClick={() => send(`${url}/${row._id}`, "PATCH", { isActive: !row.isActive })}>{row.isActive ? "Deactivate" : "Activate"}</button>
+            <button type="button" className="w-full rounded-lg border border-red-200 px-3 py-2 text-red-700 sm:w-auto sm:border-0 sm:px-0 sm:py-0" onClick={() => window.confirm(`Delete ${row.name}?`) && send(`${url}/${row._id}`, "DELETE")}>Delete</button>
           </div>
         </div>
       ))}

@@ -30,24 +30,26 @@ export default function PaymentsPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
+    <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
       <Link href="/dashboard" className="font-semibold text-emerald-600">&larr; Back to dashboard</Link>
       <h1 className="text-2xl font-bold text-slate-900">Payment History</h1>
-      {message && <p className="text-slate-500">{message}</p>}
+      {message && <p className="break-words text-slate-500">{message}</p>}
       {payments.map((p) => (
-        <div key={p._id} className="flex items-start justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
+        <div key={p._id} className="flex min-w-0 flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 text-sm text-slate-500">
-            <p className="font-semibold text-slate-900">{p.requestNumber}</p>
-            <p>৳{p.amount} · {p.method} · {new Date(p.paidAt || p.createdAt).toLocaleDateString()}</p>
-            <details>
+            <p className="break-all font-semibold text-slate-900">{p.requestNumber}</p>
+            <p className="break-words">৳{p.amount} · {p.method} · {new Date(p.paidAt || p.createdAt).toLocaleDateString()}</p>
+            <details className="mt-2 min-w-0">
               <summary className="cursor-pointer font-semibold text-primary">View details</summary>
-              <p className="break-all">Transaction: {p.transactionId ?? "Not available"}</p>
-              <p>Method: {p.method}</p>
-              <p>Status: {p.status}</p>
-              <p>{p.paidAt ? `Paid: ${new Date(p.paidAt).toLocaleString()}` : "Not paid yet"}</p>
+              <div className="mt-1 space-y-1 break-words">
+                <p className="break-all">Transaction: {p.transactionId ?? "Not available"}</p>
+                <p>Method: {p.method}</p>
+                <p>Status: {p.status}</p>
+                <p>{p.paidAt ? `Paid: ${new Date(p.paidAt).toLocaleString()}` : "Not paid yet"}</p>
+              </div>
             </details>
           </div>
-          <span className={statusClass(p.status)}>{p.status}</span>
+          <span className={`${statusClass(p.status)} shrink-0 self-start`}>{p.status}</span>
         </div>
       ))}
     </main>

@@ -13,7 +13,7 @@ const links = [
   ["/dashboard/request-pickup", "Request pickup"],
   ["/dashboard/requests", "My requests"],
   ["/dashboard/payments", "Payments"],
-  ["/notifications", "Notifications"],
+  ["/dashboard/notifications", "Notifications"],
   ["/dashboard/chat", "AI assistant"],
   ["/dashboard/profile", "My profile"],
 ];

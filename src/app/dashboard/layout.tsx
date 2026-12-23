@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/services/auth-client";
 import { useSession } from "@/lib/auth-client";
 import NotificationBell from "@/components/NotificationBell";
+import SiteFooter from "@/components/SiteFooter";
 
 const links = [
   ["/dashboard", "Overview"],
@@ -72,7 +73,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Customer workspace</p></div>
           <NotificationBell />
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex-1 p-4 md:p-8">{children}</div>
+          <SiteFooter />
+        </main>
       </div>
     </div>
   );

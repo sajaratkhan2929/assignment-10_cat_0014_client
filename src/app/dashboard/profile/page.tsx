@@ -47,7 +47,7 @@ export default function ProfilePage() {
           name: form.name,
           address: form.address,
           image: form.image,
-          ...(form.phone && { phone: form.phone }),
+          phone: form.phone,
         }),
       });
       window.dispatchEvent(new CustomEvent("greenloop:profile-updated", { detail: { image: form.image } }));

@@ -55,7 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ))}
         </nav>
         <div className="border-t border-sage/30 pt-4 text-sm md:mt-auto">
-          <p className="font-semibold">{user.name}</p>
+          <p className="font-semibold">{user?.name ?? "Customer"}</p>
           <p className="text-xs text-sage">Customer</p>
           <button type="button" className="mt-2 text-sand"
             onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>

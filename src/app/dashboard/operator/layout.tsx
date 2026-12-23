@@ -29,10 +29,10 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
 
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
   return (
-    <div className="min-h-screen bg-stone-100 md:flex">
-      <aside className="min-w-0 space-y-4 bg-primary p-4 text-ivory sm:p-5 md:w-60 md:shrink-0 md:space-y-6">
-        <p className="text-xl font-bold text-white">♻️ GreenLoop</p>
-        <nav className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-2 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
+    <div className="flex h-screen flex-col overflow-hidden bg-stone-100 md:flex-row">
+      <aside className="z-40 flex min-h-0 shrink-0 flex-col gap-3 bg-primary p-3 text-ivory sm:p-4 md:sticky md:top-0 md:h-screen md:w-60 md:gap-6 md:p-5">
+        <p className="shrink-0 text-xl font-bold text-white">♻️ GreenLoop</p>
+        <nav className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-0 md:pb-0">
           {links.map((l) => (
             <Link key={l.href} href={l.href}
               className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${path === l.href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
@@ -40,10 +40,18 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
             </Link>
           ))}
         </nav>
-        <p className="text-xs text-ivory/80">Signed in as {user?.name}</p>
-        <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="text-sm text-amber-300">Sign out</button>
+        <div className="flex shrink-0 items-center gap-3 border-t border-white/20 pt-2 text-xs md:mt-auto md:block md:pt-4">
+          <p className="min-w-0 flex-1 truncate text-ivory/80 md:mb-3">Signed in as {user?.name}</p>
+          <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="shrink-0 text-amber-300">Sign out</button>
+        </div>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8"><header className="mb-6 flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-sm"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Operator workspace</p></div><NotificationBell /></header>{children}</main>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="z-30 flex shrink-0 items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur md:px-8">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Operator workspace</p></div>
+          <NotificationBell />
+        </header>
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-8">{children}</main>
+      </div>
     </div>
   );
 }

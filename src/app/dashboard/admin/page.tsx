@@ -10,6 +10,7 @@ type Stats = {
   operators: number;
   statuses: { _id: string; count: number }[];
   monthly: { _id: string; count: number }[];
+  monthlyCollected: { _id: string; weight: number }[];
   categories: { _id: string; weight: number }[];
   recycling: { collected: number; recycled: number }[];
   areas: { _id: string; requests: number; completed: number; collectedWeight: number }[];
@@ -102,6 +103,9 @@ export default function AdminOverviewPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Chart title="Monthly requests" empty={!total}>{bars(stats.monthly, "count", "Requests", "#485B38")}</Chart>
+        <Chart title="Monthly collected waste (kg)" empty={!stats.monthlyCollected?.some((month) => month.weight > 0)}>
+          {bars(stats.monthlyCollected ?? [], "weight", "Collected (kg)", "#6F7F55")}
+        </Chart>
         <Chart title="Monthly revenue (৳)" empty={!revenue}>{bars(stats.revenue, "amount", "Revenue", "#D6B98C")}</Chart>
         <Chart title="Collected by category (kg)" empty={!collected}>{pie(stats.categories, "weight", "_id")}</Chart>
         <Chart title="Recycled vs non-recyclable" empty={!processed.collected}>{pie(split, "value", "name")}</Chart>

@@ -9,6 +9,7 @@ import NotificationBell from "@/components/NotificationBell";
 import SiteFooter from "@/components/SiteFooter";
 
 const links = [
+  ["/", "Home page"],
   ["/dashboard", "Overview"],
   ["/dashboard/request-pickup", "Request pickup"],
   ["/dashboard/requests", "My requests"],

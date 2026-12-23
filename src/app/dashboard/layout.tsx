@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/services/auth-client";
 import { useSession } from "@/lib/auth-client";
+import NotificationBell from "@/components/NotificationBell";
 
 const links = [
   ["/dashboard", "Overview"],
@@ -52,7 +53,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1"><header className="flex items-center justify-between border-b border-stone-200 bg-white/90 px-4 py-3 shadow-sm md:px-8"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Customer workspace</p></div><NotificationBell /></header><div className="p-4 md:p-8">{children}</div></div>
     </div>
   );
 }

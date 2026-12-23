@@ -13,6 +13,7 @@ export default function RequestDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const [r, setRequest] = useState<any>(null);
   const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
 
   const load = () => fetchWithAuth(`/requests/${id}`).then(({ data }) => setRequest(data)).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [id]);
@@ -20,11 +21,14 @@ export default function RequestDetailsPage() {
   const act = async (path: string, method: string) => {
     try {
       setError("");
+      if (path.includes("/payments/checkout/")) setPaying(true);
       const result = await fetchWithAuth(path, { method });
       if (result.url) window.location.href = result.url;
       else await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -40,7 +44,7 @@ export default function RequestDetailsPage() {
     ["Final fee", r.finalFee != null ? `৳${r.finalFee}` : "After collection"],
     ["Payment", r.paymentStatus],
     ["Collection notes", r.collectionNotes || "None"],
-    ["Recycling", r.items.some((i: any) => i.recyclableWeight != null) ? r.items.map((i: any) => `${i.categoryName}: ${i.recyclableWeight ?? 0} kg recyclable, ${i.nonRecyclableWeight ?? 0} kg not`).join("; ") : "Not processed yet"],
+    ["Recycling", r.items.some((i: any) => i.recyclableWeight != null) ? r.items.map((i: any) => `${i.categoryName}: ${i.recyclableWeight ?? 0} kg recyclable, ${i.nonRecyclableWeight ?? 0} kg non-recyclable; center: ${i.centerName || "Not selected"}; notes: ${i.processingNotes || "None"}; status: ${i.processingStatus || "PENDING"}`).join(" | ") : "Not processed yet"],
     ...(r.rejectionReason ? [["Rejection reason", r.rejectionReason]] : []),
   ];
 
@@ -82,7 +86,7 @@ export default function RequestDetailsPage() {
         ))}
       </dl>
       {r.status === "AWAITING_PAYMENT" && (
-        <button type="button" onClick={() => act(`/payments/checkout/${r._id}`, "POST")} className="rounded-xl bg-primary px-4 py-2 font-semibold text-white">Pay ৳{r.finalFee}</button>
+        <button type="button" disabled={paying} onClick={() => act(`/payments/checkout/${r._id}`, "POST")} className="rounded-xl bg-primary px-4 py-2 font-semibold text-white disabled:cursor-wait disabled:opacity-60">{paying ? "Connecting to payment..." : `Pay ৳${r.finalFee}`}</button>
       )}
       {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
         <button type="button" onClick={() => window.confirm("Cancel this request?") && act(`/requests/${r._id}/cancel`, "PATCH")} className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">Cancel request</button>

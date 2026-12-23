@@ -11,9 +11,9 @@ const links = [
   { href: "/operator/dashboard", label: "Dashboard" },
   { href: "/operator/requests", label: "Requests" },
   { href: "/operator/recycling", label: "Recycling" },
-  { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/chat", label: "AI assistant" },
-  { href: "/dashboard/profile", label: "Profile" },
+  { href: "/operator/notifications", label: "Notifications" },
+  { href: "/operator/ai-assistance", label: "AI assistant" },
+  { href: "/operator/profile", label: "Profile" },
 ];
 
 export default function OperatorLayout({ children }: { children: React.ReactNode }) {

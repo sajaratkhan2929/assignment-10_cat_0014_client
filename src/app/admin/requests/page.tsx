@@ -125,7 +125,7 @@ export default function AdminRequestsPage() {
                 <p>{r.pickupAddress}, {r.serviceArea?.name}</p>
                 <p>Preferred: {String(r.preferredDate).slice(0, 10)}, {r.timeSlot}</p>
                 {(r.items ?? []).map((i: any) => (
-                  <p key={i.category}>{i.categoryName}: estimated {i.estimatedWeight} kg, actual {i.actualWeight ?? "-"} kg, recyclable {i.recyclableWeight ?? "-"} kg, non-recyclable {i.nonRecyclableWeight ?? "-"} kg</p>
+                  <p key={i.category}>{i.categoryName}: estimated {i.estimatedWeight} kg, actual {i.actualWeight ?? "-"} kg, recyclable {i.recyclableWeight ?? "-"} kg, non-recyclable {i.nonRecyclableWeight ?? "-"} kg, center {i.centerName || "Not selected"}, notes {i.processingNotes || "None"}, processing {i.processingStatus || "PENDING"}</p>
                 ))}
                 <p>Fee: ৳{r.finalFee ?? r.estimatedFee}, payment {r.paymentStatus}</p>
                 {r.rejectionReason && <p>Rejected: {r.rejectionReason}</p>}

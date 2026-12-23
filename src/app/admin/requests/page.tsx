@@ -99,9 +99,9 @@ export default function AdminRequestsPage() {
         const selectedOperator = assignments[r._id] ?? assignedOperatorId;
         const photos = [...(r.items ?? []).map((i: any) => i.imageUrl), r.proofImageUrl].filter(Boolean);
         return (
-          <div key={r._id} className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
+          <div key={r._id} className="min-w-0 space-y-3 rounded-2xl border bg-white p-4 text-sm [overflow-wrap:anywhere] sm:p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold">{r.requestNumber}, {r.customerName}</p>
+              <p className="min-w-0 break-words font-semibold">{r.requestNumber}, {r.customerName}</p>
               <span className={statusClass(r.status)}>{r.status}</span>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600">
@@ -120,7 +120,7 @@ export default function AdminRequestsPage() {
             )}
             <details>
               <summary className="cursor-pointer font-semibold text-primary">View details</summary>
-              <div className="mt-2 space-y-1">
+              <div className="mt-2 min-w-0 space-y-1 break-words [overflow-wrap:anywhere]">
                 <p>{r.customerEmail} {r.customerPhone}</p>
                 <p>{r.pickupAddress}, {r.serviceArea?.name}</p>
                 <p>Preferred: {String(r.preferredDate).slice(0, 10)}, {r.timeSlot}</p>
@@ -134,7 +134,7 @@ export default function AdminRequestsPage() {
             {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <select
-                  className={box}
+                  className={`${box} w-full min-w-0 sm:w-auto`}
                   aria-label={`Select Operator for ${r.requestNumber}`}
                   value={selectedOperator}
                   onChange={(e) => setAssignments((current) => ({ ...current, [r._id]: e.target.value }))}

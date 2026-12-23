@@ -24,7 +24,7 @@ type Request = {
 };
 
 const box = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
-const card = "space-y-3 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm";
+const card = "min-w-0 space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6";
 const green = "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white";
 
 export default function OperatorDashboardPage() {
@@ -77,11 +77,11 @@ export default function OperatorDashboardPage() {
 
       {requests.filter((r) => r._id === id).map((r) => (
         <div key={r._id} className={card}>
-          <p className="font-semibold">{r.requestNumber} <span className={statusClass(r.status)}>{r.status}</span></p>
-          <p className="text-sm">{r.customerName} {r.customerPhone}, {r.pickupAddress}</p>
+          <p className="min-w-0 break-words font-semibold">{r.requestNumber} <span className={statusClass(r.status)}>{r.status}</span></p>
+          <p className="break-words text-sm [overflow-wrap:anywhere]">{r.customerName} {r.customerPhone}, {r.pickupAddress}</p>
           <p className="text-sm">Preferred: {r.preferredDate.slice(0, 10)}, {r.timeSlot}</p>
-          <p className="text-sm">{r.items.map((i) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
-          {r.instructions && <p className="text-sm">Note: {r.instructions}</p>}
+          <p className="break-words text-sm">{r.items.map((i) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
+          {r.instructions && <p className="break-words text-sm [overflow-wrap:anywhere]">Note: {r.instructions}</p>}
           {r.finalFee !== undefined && <p className="font-semibold">Final fee: ৳{r.finalFee}</p>}
 
           {["APPROVED", "SCHEDULED"].includes(r.status) && (

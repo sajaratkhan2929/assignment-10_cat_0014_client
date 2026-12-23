@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchWithAuth } from "@/services/api";
 import { authClient } from "@/services/auth-client";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -15,6 +16,36 @@ const links = [
 export default function PublicNav() {
   const { data: session } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileImage, setProfileImage] = useState("");
+
+  useEffect(() => {
+    if (!session?.user) {
+      setProfileImage("");
+      return;
+    }
+
+    let active = true;
+    const loadProfileImage = async () => {
+      try {
+        const { data } = await fetchWithAuth("/users/me");
+        if (active) setProfileImage(data.image ?? "");
+      } catch {
+        if (active) setProfileImage("");
+      }
+    };
+
+    const handleProfileUpdate = (event: Event) => {
+      const customEvent = event as CustomEvent<{ image: string | null }>;
+      setProfileImage(customEvent.detail.image ?? "");
+    };
+
+    loadProfileImage();
+    window.addEventListener("greenloop:profile-updated", handleProfileUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("greenloop:profile-updated", handleProfileUpdate);
+    };
+  }, [session?.user?.id]);
   const user = session?.user as { name?: string; email?: string; role?: string } | undefined;
   const dashboard = user?.role === "ADMIN" ? "/admin/dashboard" : user?.role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
 
@@ -39,7 +70,7 @@ export default function PublicNav() {
               <NotificationBell />
               <details className="group relative">
                 <summary className="flex max-w-48 cursor-pointer list-none items-center gap-2 rounded-full border border-[#E3E6DF] bg-white py-1.5 pl-1.5 pr-3 text-sm font-semibold text-[#294532] shadow-sm">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DCE8D6] text-xs font-bold">{(user.name || "U").slice(0, 1).toUpperCase()}</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCE8D6] text-xs font-bold">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : (user.name || "U").slice(0, 1).toUpperCase()}</span>
                   <span className="truncate">{user.name || "My account"}</span>
                   <span className="text-xs text-stone-400">▾</span>
                 </summary>
@@ -72,7 +103,7 @@ export default function PublicNav() {
             {user ? (
               <>
                 <div className="my-2 border-t border-stone-100" />
-                <p className="px-3 pt-1 text-sm font-bold text-[#294532]">{user.name || "My account"}</p>
+                <div className="flex items-center gap-3 px-3 py-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCE8D6] text-sm font-bold text-[#294532]">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : (user.name || "U").slice(0, 1).toUpperCase()}</span><p className="min-w-0 truncate text-sm font-bold text-[#294532]">{user.name || "My account"}</p></div>
                 <Link href="/dashboard/profile" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">My Profile</Link>
                 <Link href="/notifications" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">Notifications</Link>
                 <button type="button" className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>

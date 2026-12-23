@@ -59,7 +59,7 @@ export default function OperatorsPage() {
             )}
           </button>
         </div>
-        <button className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white">Create Operator</button>
+        <button className="w-full rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white sm:w-auto">Create Operator</button>
       </form>
       {operators.map((o) => {
         const jobs = requests.filter((r) => r.assignedOperator === o._id);
@@ -68,11 +68,11 @@ export default function OperatorsPage() {
             <p className="font-semibold">{o.name} ({o.isActive !== false ? "Active" : "Inactive"})</p>
             <details>
               <summary className="cursor-pointer font-semibold text-primary">View details</summary>
-              <p>{o.email}, {o.phone}</p>
+              <p className="break-words">{o.email}, {o.phone}</p>
               <p>Assigned {jobs.length}, completed {jobs.filter((j) => j.status === "COMPLETED").length}</p>
-              {jobs.map((j) => <p key={j._id}>{j.requestNumber}: {j.status}</p>)}
+              {jobs.map((j) => <p key={j._id} className="break-words"><span className="break-all">{j.requestNumber}</span>: {j.status}</p>)}
             </details>
-            <div className="flex gap-4 font-semibold">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 font-semibold">
               <button type="button" onClick={() => {
                 const name = window.prompt("Full name", o.name);
                 const phone = name && window.prompt("Phone", o.phone);

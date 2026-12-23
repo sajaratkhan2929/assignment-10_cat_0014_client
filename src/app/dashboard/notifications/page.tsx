@@ -14,14 +14,14 @@ export default function NotificationsPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-3 p-4 md:p-8">
+    <main className="mx-auto min-w-0 max-w-3xl space-y-3 p-4 sm:p-6 md:p-8">
       <button type="button" onClick={() => window.history.back()} className="text-sm font-semibold text-primary">Back</button>
       <h1 className="text-2xl font-bold">Notifications</h1>
-      <p className="text-sm text-slate-500">{message}</p>
+      {message && <p className="break-words text-sm text-slate-500">{message}</p>}
       {items.map((n) => (
-        <div key={n._id} className={`rounded-2xl border bg-white p-4 text-sm ${n.isRead ? "" : "border-l-4 border-l-primary font-semibold"}`}>
-          <p>{n.message}</p>
-          <p className="text-xs text-slate-500">{new Date(n.createdAt).toLocaleString()}</p>
+        <div key={n._id} className={`min-w-0 rounded-2xl border bg-white p-4 text-sm ${n.isRead ? "" : "border-l-4 border-l-primary font-semibold"}`}>
+          <p className="break-words [overflow-wrap:anywhere]">{n.message}</p>
+          <p className="mt-2 break-words text-xs text-slate-500">{new Date(n.createdAt).toLocaleString()}</p>
         </div>
       ))}
     </main>

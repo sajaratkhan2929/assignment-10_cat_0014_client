@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/services/auth-client";
 import { useSession } from "@/lib/auth-client";
+import NotificationBell from "@/components/NotificationBell";
 
 const links = [
   { href: "/operator/dashboard", label: "Dashboard" },
@@ -42,7 +43,7 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
         <p className="text-xs text-ivory/80">Signed in as {user?.name}</p>
         <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="text-sm text-amber-300">Sign out</button>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 md:p-8"><header className="mb-6 flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-sm"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Operator workspace</p></div><NotificationBell /></header>{children}</main>
     </div>
   );
 }

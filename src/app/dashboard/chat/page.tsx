@@ -62,12 +62,12 @@ export default function ChatPage() {
           </div>
         )}
         {messages.map((m, i) => (
-          <p key={i} className={`whitespace-pre-wrap rounded-xl p-3 ${m.role === "user" ? "ml-8 bg-primary text-white" : "mr-8 bg-ivory"}`}>
+          <p key={i} className={`min-w-0 max-w-full break-words [overflow-wrap:anywhere] whitespace-pre-wrap rounded-xl p-3 ${m.role === "user" ? "ml-8 bg-primary text-white" : "mr-8 bg-ivory"}`}>
             {m.text}
           </p>
         ))}
         {busy && (
-          <p role="status" className="mr-8 rounded-xl bg-ivory p-3 text-slate-600">
+          <p role="status" className="mr-8 min-w-0 max-w-full break-words [overflow-wrap:anywhere] rounded-xl bg-ivory p-3 text-slate-600">
             <span className="inline-flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
               GreenLoop Assistant is thinking…

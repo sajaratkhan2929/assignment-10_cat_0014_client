@@ -94,9 +94,9 @@ export default function AdminOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(([label, value]) => (
-          <div key={label} className={`${card} border-l-4 border-teal-700`}>
+          <div key={label} className={`${card} min-w-0 border-l-4 border-teal-700`}>
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="text-2xl font-bold">{value}</p>
+            <p className="break-words text-2xl font-bold">{value}</p>
           </div>
         ))}
       </div>
@@ -137,7 +137,7 @@ export default function AdminOverviewPage() {
                 <tbody>
                   {stats.centers.map((center) => (
                     <tr key={center._id} className="border-b last:border-0">
-                      <td className="py-3 pr-3 font-medium">{center._id}</td>
+                      <td className="break-words py-3 pr-3 font-medium">{center._id}</td>
                       <td className="py-3 pr-3">{center.requests}</td>
                       <td className="py-3 pr-3">{center.categoriesProcessed}</td>
                       <td className="py-3 pr-3">{center.collectedWeight.toFixed(1)} kg</td>
@@ -157,12 +157,12 @@ export default function AdminOverviewPage() {
             <Link href="/admin/requests" className="text-sm font-semibold text-teal-700">View all</Link>
           </div>
           {stats.recent.map((r) => (
-            <div key={r._id} className="flex justify-between gap-3 border-t py-2 text-sm">
-              <div>
-                <p className="font-medium">{r.requestNumber}</p>
-                <p className="text-slate-500">{r.customerName}</p>
+            <div key={r._id} className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-t py-2 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="break-all font-medium">{r.requestNumber}</p>
+                <p className="break-words text-slate-500">{r.customerName}</p>
               </div>
-              <div className="text-right">
+              <div className="shrink-0 text-right">
                 <p>{r.status}</p>
                 <p className="text-slate-500">৳{r.finalFee ?? r.estimatedFee}</p>
               </div>

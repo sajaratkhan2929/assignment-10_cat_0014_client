@@ -24,10 +24,12 @@ const card = "rounded-2xl bg-white p-5 shadow-sm";
 
 function Chart({ title, empty, children }: { title: string; empty: boolean; children: React.ReactElement }) {
   return (
-    <section className={card}>
-      <h2 className="mb-3 font-semibold">{title}</h2>
+    <section className={`${card} min-w-0 overflow-hidden`}>
+      <h2 className="mb-3 break-words font-semibold">{title}</h2>
       {empty ? <p className="text-sm text-slate-500">No data yet.</p> : (
-        <ResponsiveContainer width="100%" height={240}>{children}</ResponsiveContainer>
+        <div className="h-[240px] w-full min-w-0">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>{children}</ResponsiveContainer>
+        </div>
       )}
     </section>
   );
@@ -86,13 +88,13 @@ export default function AdminOverviewPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Operations overview</h1>
+    <div className="min-w-0 space-y-6">
+      <div className="min-w-0">
+        <h1 className="break-words text-2xl font-bold">Operations overview</h1>
         <p className="text-sm text-slate-500">Live figures from your collection records</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(([label, value]) => (
           <div key={label} className={`${card} min-w-0 border-l-4 border-teal-700`}>
             <p className="text-sm text-slate-500">{label}</p>
@@ -101,7 +103,7 @@ export default function AdminOverviewPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Chart title="Monthly requests" empty={!total}>{bars(stats.monthly, "count", "Requests", "#485B38")}</Chart>
         <Chart title="Monthly collected waste (kg)" empty={!stats.monthlyCollected?.some((month) => month.weight > 0)}>
           {bars(stats.monthlyCollected ?? [], "weight", "Collected (kg)", "#6F7F55")}
@@ -117,12 +119,12 @@ export default function AdminOverviewPage() {
           {bars(stats.areas ?? [], "requests", "Requests", "#87966A")}
         </Chart>
 
-        <section className={card}>
-          <h2 className="mb-3 font-semibold">Recycling center performance</h2>
+        <section className={`${card} min-w-0 overflow-hidden`}>
+          <h2 className="mb-3 break-words font-semibold">Recycling center performance</h2>
           {!stats.centers?.length ? (
             <p className="text-sm text-slate-500">No recycling records yet.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0 overflow-x-auto">
               <table className="w-full min-w-[620px] text-left text-sm">
                 <thead className="border-b text-slate-500">
                   <tr>
@@ -151,10 +153,10 @@ export default function AdminOverviewPage() {
           )}
         </section>
 
-        <section className={card}>
-          <div className="mb-3 flex justify-between">
-            <h2 className="font-semibold">Recent requests</h2>
-            <Link href="/admin/requests" className="text-sm font-semibold text-teal-700">View all</Link>
+        <section className={`${card} min-w-0 overflow-hidden`}>
+          <div className="mb-3 flex min-w-0 flex-wrap justify-between gap-2">
+            <h2 className="break-words font-semibold">Recent requests</h2>
+            <Link href="/admin/requests" className="shrink-0 text-sm font-semibold text-teal-700">View all</Link>
           </div>
           {stats.recent.map((r) => (
             <div key={r._id} className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-t py-2 text-sm">

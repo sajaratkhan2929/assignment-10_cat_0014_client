@@ -45,8 +45,8 @@ export default function NotificationsPage() {
             <div className="mt-6 space-y-3">
               {items.map((notification) => (
                 <article key={notification._id} className={`rounded-2xl border p-4 ${notification.isRead ? "border-[#E8EBE5] bg-white" : "border-[#C9D9C3] bg-[#F5F8F2]"}`}>
-                  <p className="text-sm leading-6 text-[#344638]">{notification.message}</p>
-                  <p className="mt-2 text-xs text-[#7A8578]">{new Date(notification.createdAt).toLocaleString()}</p>
+                  <p className="min-w-0 break-words text-sm leading-6 text-[#344638] [overflow-wrap:anywhere]">{notification.message}</p>
+                  <p className="mt-2 break-words text-xs text-[#7A8578] [overflow-wrap:anywhere]">{new Date(notification.createdAt).toLocaleString()}</p>
                 </article>
               ))}
             </div>

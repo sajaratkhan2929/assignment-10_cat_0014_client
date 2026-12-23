@@ -59,55 +59,57 @@ export default function DashboardPage() {
     ["Total paid", `৳${requests.filter((r) => r.paymentStatus === "PAID").reduce((sum, r) => sum + Number(r.finalFee ?? 0), 0)}`],
   ];
   const overview = [...new Set<string>(requests.map((r) => r.status))];
-  const card = "rounded-2xl border bg-white p-5 shadow-sm";
+  const card = "min-w-0 rounded-2xl border bg-white p-4 shadow-sm sm:p-5";
 
   if (state === "loading") return <p className="p-6">Loading dashboard...</p>;
-  if (state === "error") return <p className="p-6 text-red-700">Could not load your requests. Check that the server is running, then refresh.</p>;
+  if (state === "error") return <p className="break-words p-6 text-red-700">Could not load your requests. Check that the server is running, then refresh.</p>;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Hello, {session?.user?.name}</h1>
+    <main className="mx-auto min-w-0 max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
+      <div className="flex min-w-0 flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold sm:text-3xl">Hello, {session?.user?.name}</h1>
           <p className="text-sm text-slate-500">Your pickups and recycling at a glance.</p>
         </div>
-        <Link href="/dashboard/request-pickup" className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white">Request a pickup</Link>
+        <Link href="/dashboard/request-pickup" className="w-full rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white sm:w-auto">Request a pickup</Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map(([label, value]) => (
           <div key={label} className={card}>
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-2 font-heading text-3xl font-bold text-primary">{value}</p>
+            <p className="mt-2 break-words font-heading text-3xl font-bold text-primary">{value}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         {overview.map((s) => <span key={s} className={statusClass(s)}>{s} {count(s)}</span>)}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         <section className={`${card} lg:col-span-2`}>
           <h2 className="mb-4 font-semibold">Waste collected by month (kg)</h2>
           {monthly.length ? (
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={monthly}>
-                <CartesianGrid vertical={false} stroke="#E5E0D3" />
-                <XAxis dataKey="month" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip />
-                <Bar dataKey="kg" fill="#485B38" radius={[6, 6, 0, 0]} maxBarSize={32} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="min-w-0">
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={monthly} margin={{ left: -16, right: 4 }}>
+                  <CartesianGrid vertical={false} stroke="#E5E0D3" />
+                  <XAxis dataKey="month" fontSize={10} tick={{ fontSize: 10 }} />
+                  <YAxis fontSize={11} width={38} />
+                  <Tooltip />
+                  <Bar dataKey="kg" fill="#485B38" radius={[6, 6, 0, 0]} maxBarSize={32} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           ) : <p className="text-sm text-slate-500">Your chart appears after your first collection.</p>}
         </section>
         <section className={card}>
           <h2 className="mb-4 font-semibold">Your top categories</h2>
           {top.length === 0 && <p className="text-sm text-slate-500">Nothing collected yet.</p>}
           {top.map(([name, kg]) => (
-            <div key={name} className="mb-3 text-sm">
-              <div className="flex justify-between"><span>{name}</span><span>{kg.toFixed(1)} kg</span></div>
+            <div key={name} className="mb-3 min-w-0 text-sm">
+              <div className="flex min-w-0 justify-between gap-2"><span className="break-words">{name}</span><span className="shrink-0">{kg.toFixed(1)} kg</span></div>
               <div className="mt-1 h-2 rounded-full bg-ivory">
                 <div className="h-2 rounded-full bg-secondary" style={{ width: `${(kg / top[0][1]) * 100}%` }} />
               </div>
@@ -126,11 +128,11 @@ export default function DashboardPage() {
             <tbody>
               {requests.slice(0, 5).map((r) => (
                 <tr key={r._id} className="border-t">
-                  <td className="p-3 font-semibold"><Link href={`/dashboard/requests/${r._id}`} className="underline">{r.requestNumber}</Link></td>
-                  <td className="p-3">{r.items?.map((i: any) => i.categoryName).join(", ")}</td>
-                  <td className="p-3">{(r.confirmedDate ?? r.preferredDate)?.slice(0, 10)}</td>
+                  <td className="max-w-[12rem] break-all p-3 font-semibold"><Link href={`/dashboard/requests/${r._id}`} className="underline">{r.requestNumber}</Link></td>
+                  <td className="max-w-[12rem] break-words p-3">{r.items?.map((i: any) => i.categoryName).join(", ")}</td>
+                  <td className="whitespace-nowrap p-3">{(r.confirmedDate ?? r.preferredDate)?.slice(0, 10)}</td>
                   <td className="p-3"><span className={statusClass(r.status)}>{r.status}</span></td>
-                  <td className="p-3">
+                  <td className="whitespace-nowrap p-3">
                     ৳{r.finalFee ?? r.estimatedFee}
                     {r.status === "AWAITING_PAYMENT" && (
                       <button type="button" onClick={() => pay(r._id)} className="ml-3 rounded-lg bg-primary px-3 py-1.5 font-semibold text-white">Pay</button>

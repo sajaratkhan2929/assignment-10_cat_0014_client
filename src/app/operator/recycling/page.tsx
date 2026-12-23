@@ -51,11 +51,12 @@ export default function RecyclingPage() {
           {j.items.map((i: any) => (
             <div key={i.category} className="border-t pt-3">
               <p className="mb-2 break-words">{i.categoryName}: {i.actualWeight} kg collected, {i.processingStatus ?? "PENDING"}</p>
+              {i.processingStatus === "PROCESSED" && <p className="mb-2 break-words text-slate-600">Recyclable {i.recyclableWeight} kg · Non-recyclable {i.nonRecyclableWeight} kg · Center: {i.centerName || "Not selected"} · Notes: {i.processingNotes || "None"}</p>}
               {j.status === "PAID" ? (
                 <form onSubmit={(e) => save(e, j._id, i.category)} className="grid gap-2 sm:grid-cols-2">
                   <input className={box} type="number" name="yes" min="0" step="any" placeholder="Recyclable kg" defaultValue={i.recyclableWeight} required />
                   <input className={box} type="number" name="no" min="0" step="any" placeholder="Non-recyclable kg" defaultValue={i.nonRecyclableWeight} required />
-                  <select className={box} name="center" aria-label="Recycling center" defaultValue={i.centerName ?? ""}>
+                  <select className={box} name="center" aria-label="Recycling center" defaultValue={i.centerId ?? ""}>
                     <option value="">No recycling center</option>
                     {centers
                       .filter((c) => !Array.isArray(c.acceptedCategories) || c.acceptedCategories.length === 0 || c.acceptedCategories.some((category: any) => String(category._id ?? category) === String(i.category)))

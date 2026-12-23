@@ -43,8 +43,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md space-y-8 rounded-2xl bg-white p-8 shadow-xl border border-slate-100">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-3 py-8 sm:px-4 sm:py-12">
+      <div className="w-full min-w-0 max-w-md space-y-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-xl sm:space-y-8 sm:p-8">
         <div className="text-center space-y-2">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-2xl font-bold text-white shadow-md">
             ♻️
@@ -54,16 +54,16 @@ export default function RegisterPage() {
         </div>
 
         {error && (
-          <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700 border border-red-200">
+          <div className="break-words [overflow-wrap:anywhere] rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4">
             {error}
           </div>
         )}
 
-        <form className="space-y-4" onSubmit={handleRegister}>
+        <form className="min-w-0 space-y-4" onSubmit={handleRegister}>
           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
             Phone Number
             <input type="tel" required minLength={8} value={phone} onChange={(e) => setPhone(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900" placeholder="01XXXXXXXXX" />
+              className="mt-1 min-w-0 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900" placeholder="01XXXXXXXXX" />
           </label>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
@@ -74,7 +74,7 @@ export default function RegisterPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="min-w-0 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               placeholder="John Doe"
             />
           </div>

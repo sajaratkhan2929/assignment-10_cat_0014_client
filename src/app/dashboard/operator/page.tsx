@@ -67,17 +67,17 @@ export default function OperatorOverviewPage() {
         <p className="text-sm text-slate-500">Your assigned pickups and collections</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map(([label, value]) => (
-          <div key={label} className={`${card} border-l-4 border-teal-700`}>
+          <div key={label} className={`${card} min-w-0 border-l-4 border-teal-700 p-4 sm:p-5`}>
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="text-2xl font-bold">{value}</p>
+            <p className="break-words text-2xl font-bold">{value}</p>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className={card}>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <section className={`${card} min-w-0 overflow-hidden p-4 sm:p-5`}>
           <h2 className="mb-3 font-semibold">Collection progress</h2>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={statuses}>
@@ -106,18 +106,18 @@ export default function OperatorOverviewPage() {
       </div>
 
       <section className={card}>
-        <div className="mb-3 flex justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Upcoming pickups</h2>
           <Link href="/operator/requests" className="text-sm font-semibold text-teal-700">Manage</Link>
         </div>
         {upcoming.length === 0 && <p className="text-sm text-slate-500">No upcoming pickups.</p>}
         {upcoming.map((j) => (
-          <div key={j._id} className="flex flex-wrap justify-between gap-3 border-t py-3 text-sm">
+          <div key={j._id} className="flex min-w-0 flex-col justify-between gap-2 border-t py-3 text-sm sm:flex-row sm:flex-wrap sm:gap-3">
             <div>
               <p className="font-medium">{j.requestNumber} · {j.customerName}</p>
               <p className="text-slate-500">{j.pickupAddress}</p>
             </div>
-            <div className="text-right">
+            <div className="min-w-0 text-left sm:text-right">
               <p>{day(j)}, {j.confirmedTimeSlot || j.timeSlot}</p>
               <p className="text-slate-500">{j.status}</p>
             </div>

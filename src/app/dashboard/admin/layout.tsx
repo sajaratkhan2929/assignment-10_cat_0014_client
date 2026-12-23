@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/operators", label: "Operators" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/areas", label: "Service areas" },
+  { href: "/admin/recycling-centers", label: "Recycling centers" },
   { href: "/dashboard/notifications", label: "Notifications" },
   { href: "/dashboard/chat", label: "AI assistant" },
   { href: "/dashboard/profile", label: "Profile" },

@@ -47,8 +47,8 @@ export default function RequestDetailsPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4 md:p-8">
       <Link href="/dashboard/requests" className="text-sm font-semibold text-primary">Back to my requests</Link>
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">{r.requestNumber}</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="break-all text-2xl font-bold">{r.requestNumber}</h1>
         <span className={statusClass(r.status)}>{r.status}</span>
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
@@ -63,9 +63,9 @@ export default function RequestDetailsPage() {
       )}
       <div className={card}>
         {r.items.map((i: any) => (
-          <p key={i.category} className="flex justify-between py-1">
-            <span>{i.categoryName} (৳{i.unitPrice}/kg)</span>
-            <span>Estimated {i.estimatedWeight} kg, actual {i.actualWeight != null ? `${i.actualWeight} kg` : "not yet"}</span>
+          <p key={i.category} className="flex flex-col gap-1 py-1 sm:flex-row sm:items-start sm:justify-between">
+            <span className="break-words">{i.categoryName} (৳{i.unitPrice}/kg)</span>
+            <span className="break-words sm:text-right">Estimated {i.estimatedWeight} kg, actual {i.actualWeight != null ? `${i.actualWeight} kg` : "not yet"}</span>
           </p>
         ))}
       </div>
@@ -76,8 +76,8 @@ export default function RequestDetailsPage() {
       </div>
       <dl className={card}>
         {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4 border-b py-2 last:border-0">
-            <dt className="text-slate-500">{label}</dt><dd className="text-right">{value}</dd>
+          <div key={label} className="flex flex-col gap-1 border-b py-2 last:border-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <dt className="text-slate-500 sm:w-36 sm:shrink-0">{label}</dt><dd className="min-w-0 break-words text-left sm:flex-1 sm:text-right">{value}</dd>
           </div>
         ))}
       </dl>

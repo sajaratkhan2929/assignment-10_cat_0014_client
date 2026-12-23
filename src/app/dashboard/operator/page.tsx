@@ -25,15 +25,22 @@ export default function OperatorOverviewPage() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [error, setError] = useState("");
   const [stats, setStats] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setError("");
     Promise.all([fetchWithAuth("/requests/assigned"), fetchWithAuth("/stats/operator")])
       .then(([requests, summary]) => { setJobs(requests.data); setStats(summary.data); })
-      .catch((e) => setError(e.message));
-  }, []);
+      .catch((e) => setError(e instanceof Error ? e.message : "Unable to load dashboard data."))
+      .finally(() => setLoading(false));
+  };
 
-  if (error) return <p className="text-red-700">{error}</p>;
-  if (!jobs || !stats) return <p>Loading dashboard...</p>;
+  useEffect(() => { load(); }, []);
+
+  if (loading && (!jobs || !stats)) return <div className="rounded-2xl border bg-white p-6 text-sm text-slate-600" role="status">Loading operator dashboard...</div>;
+  if (error && (!jobs || !stats)) return <div className="space-y-3 rounded-2xl border bg-white p-6"><p className="text-sm text-red-700" role="alert">{error}</p><button type="button" onClick={load} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">Try again</button></div>;
+  if (!jobs || !stats) return null;
 
   const categories: { name: string; weight: number }[] = (stats.categories ?? []).map((item: { _id: string; weight: number }) => ({
     name: item._id,

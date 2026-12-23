@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/services/api";
 import CategoryGrid from "@/components/CategoryGrid";
 import PublicNav from "@/components/PublicNav";
+import SiteFooter from "@/components/SiteFooter";
 import { authClient } from "@/services/auth-client";
 
 type Area = { _id: string; name: string; city: string };
@@ -131,27 +132,7 @@ export default function Home() {
         <Link href={pickup} className={`${pill} mt-6 inline-block bg-primary text-white`}>Book a pickup</Link>
       </section>
 
-      <footer className="bg-primary px-6 py-10 text-sm text-ivory">
-        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
-          <div>
-            <p className="text-lg font-bold text-white">♻️ GreenLoop</p>
-            <p>Waste collection and recycling made easier.</p>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Link href="/about">About Us</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/waste-categories">Waste categories</Link>
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/terms">Terms</Link>
-          </div>
-          <div>
-            <p>hello@greenloop.example</p>
-            <p>+880 1700-000000</p>
-            <p><a href="https://facebook.com">Facebook</a> | <a href="https://linkedin.com">LinkedIn</a></p>
-          </div>
-        </div>
-        <p className="mt-8 text-center">© {new Date().getFullYear()} GreenLoop</p>
-      </footer>
+      <SiteFooter />ooter>
     </div>
   );
 }

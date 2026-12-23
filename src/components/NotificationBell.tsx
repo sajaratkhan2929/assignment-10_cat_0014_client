@@ -28,7 +28,7 @@ export default function NotificationBell() {
 
   return (
     <Link
-      href="/dashboard/notifications"
+      href="/notifications"
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-primary shadow-sm transition hover:border-primary/30 hover:bg-sage/30"
     >

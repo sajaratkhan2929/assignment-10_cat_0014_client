@@ -48,6 +48,8 @@ export default function PublicNav() {
   }, [session?.user?.id]);
   const user = session?.user as { name?: string; email?: string; role?: string } | undefined;
   const dashboard = user?.role === "ADMIN" ? "/admin/dashboard" : user?.role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
+  const profile = user?.role === "ADMIN" ? "/admin/profile" : user?.role === "OPERATOR" ? "/operator/profile" : "/dashboard/profile";
+  const notifications = user?.role === "ADMIN" ? "/admin/notifications" : user?.role === "OPERATOR" ? "/operator/notifications" : "/dashboard/notifications";
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E4E7DF] bg-[#FFFEFA]/95 shadow-sm backdrop-blur-xl">
@@ -76,8 +78,8 @@ export default function PublicNav() {
                 </summary>
                 <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-stone-200 bg-white p-3 shadow-xl">
                   <p className="break-all px-2 pb-3 text-xs text-stone-500">{user.email}</p>
-                  <Link href="/dashboard/profile" className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">My Profile</Link>
-                  <Link href="/notifications" className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">Notifications</Link>
+                  <Link href={profile} className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">My Profile</Link>
+                  <Link href={notifications} className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">Notifications</Link>
                   <button type="button" className="mt-1 w-full rounded-xl px-3 py-2 text-left text-sm text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>
                 </div>
               </details>

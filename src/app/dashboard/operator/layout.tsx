@@ -31,7 +31,8 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-stone-100 md:flex-row">
       <aside className="z-40 flex min-h-0 shrink-0 flex-col gap-3 bg-primary p-3 text-ivory sm:p-4 md:sticky md:top-0 md:h-screen md:w-60 md:gap-6 md:p-5">
-        <p className="shrink-0 text-xl font-bold text-white">♻️ GreenLoop</p>
+        <Link href="/" className="shrink-0 text-xl font-bold text-white">♻️ GreenLoop</Link>
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-medium text-ivory transition hover:bg-white/10">← Home page</Link>
         <nav className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-x-visible md:overflow-y-auto md:px-0 md:pb-0">
           {links.map((l) => (
             <Link key={l.href} href={l.href}

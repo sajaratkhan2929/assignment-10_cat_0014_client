@@ -30,8 +30,8 @@ export default function PaymentResultPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-6">
-      <p className="break-words rounded-2xl bg-white p-6 shadow-sm">{message}</p>
+    <main className="mx-auto w-full max-w-xl min-w-0 space-y-4 px-4 py-8 sm:p-6">
+      <p className="min-w-0 break-words rounded-2xl bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-6">{message}</p>
       <Link href="/dashboard" className="font-semibold text-emerald-600">Back to dashboard</Link>
     </main>
   );

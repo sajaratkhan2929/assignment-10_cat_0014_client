@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import ImageUpload from "@/components/ImageUpload";
 import { fetchWithAuth } from "@/services/api";
+import { authClient } from "@/services/auth-client";
 
 const box = "mt-1 w-full rounded-xl border border-[#DCE4D8] bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 
 type ProfileForm = { name: string; phone: string; address: string; image: string | null };
 
 export default function ProfilePage() {
+  const { data: session } = authClient.useSession();
+  const user = session?.user as { role?: string } | undefined;
+  const dashboard = user?.role === "ADMIN" ? "/admin/dashboard" : user?.role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
   const [form, setForm] = useState<ProfileForm>({ name: "", phone: "", address: "", image: null });
   const [email, setEmail] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -57,7 +61,7 @@ export default function ProfilePage() {
 
   return (
     <main className="mx-auto min-w-0 max-w-2xl space-y-5">
-      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900">
+      <Link href={dashboard} className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900">
         <span aria-hidden="true">←</span> Back to dashboard
       </Link>
       <div>

@@ -22,15 +22,25 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const path = usePathname();
   const { data: session, isPending } = useSession();
   const user = session?.user as { role?: string; name?: string } | undefined;
-  const allowed = Boolean(user);
+  const dashboardRole = /^\\/dashboard\\/admin(?:\\/|$)/.test(path)
+    ? "ADMIN"
+    : /^\\/dashboard\\/operator(?:\\/|$)/.test(path)
+      ? "OPERATOR"
+      : "CUSTOMER";
+  const allowed = Boolean(user && user.role === dashboardRole);
+  const destination = user?.role === "ADMIN"
+    ? "/admin/dashboard"
+    : user?.role === "OPERATOR"
+      ? "/operator/dashboard"
+      : user
+        ? "/access-denied"
+        : "/login";
 
   useEffect(() => {
-    if (!isPending && !allowed) router.replace("/login");
-  }, [isPending, allowed, router]);
+    if (!isPending && !allowed) router.replace(destination);
+  }, [isPending, allowed, destination, router]);
 
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
-  // Admin and Operator pages have their own sidebars
-  if (user?.role !== "CUSTOMER" || /^\/dashboard\/(admin|operator)/.test(path)) return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-ivory md:flex">

@@ -132,6 +132,28 @@ export default function AdminRequestsPage() {
               </div>
             </details>
             {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
+              <button
+                type="button"
+                disabled={busyId === r._id}
+                className={`${box} w-full text-red-700 disabled:opacity-50 sm:w-auto`}
+                onClick={async () => {
+                  if (!window.confirm(`Cancel ${r.requestNumber}? This cannot be undone.`)) return;
+                  setBusyId(r._id);
+                  try {
+                    const result = await fetchWithAuth(`/requests/${r._id}/admin-cancel`, { method: "PATCH" });
+                    setMessage(result.message || "Request cancelled.");
+                    await load();
+                  } catch (e) {
+                    setMessage(e instanceof Error ? e.message : "Something went wrong");
+                  } finally {
+                    setBusyId("");
+                  }
+                }}
+              >
+                {busyId === r._id ? "Processing..." : "Cancel request"}
+              </button>
+            )}
+            {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <select
                   className={`${box} w-full min-w-0 sm:w-auto`}

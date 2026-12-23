@@ -38,15 +38,22 @@ function Chart({ title, empty, children }: { title: string; empty: boolean; chil
 export default function AdminOverviewPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setError("");
     fetchWithAuth("/stats/admin")
       .then(({ data }) => setStats(data))
-      .catch((e) => setError(e.message));
-  }, []);
+      .catch((e) => setError(e instanceof Error ? e.message : "Unable to load dashboard data."))
+      .finally(() => setLoading(false));
+  };
 
-  if (error) return <p className="text-red-700">{error}</p>;
-  if (!stats) return <p>Loading dashboard...</p>;
+  useEffect(() => { load(); }, []);
+
+  if (loading && !stats) return <div className="rounded-2xl border bg-white p-6 text-sm text-slate-600" role="status">Loading admin dashboard...</div>;
+  if (error && !stats) return <div className="space-y-3 rounded-2xl border bg-white p-6"><p className="text-sm text-red-700" role="alert">{error}</p><button type="button" onClick={load} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">Try again</button></div>;
+  if (!stats) return null;
 
   const count = (status: string) => stats.statuses.find((s) => s._id === status)?.count ?? 0;
   const total = stats.statuses.reduce((n, s) => n + s.count, 0);

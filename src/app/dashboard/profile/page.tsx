@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import ImageUpload from "@/components/ImageUpload";
 import { fetchWithAuth } from "@/services/api";
 
-const box = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
+const box = "mt-1 w-full rounded-xl border border-[#DCE4D8] bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+
+type ProfileForm = { name: string; phone: string; address: string; image: string | null };
 
 export default function ProfilePage() {
-  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [form, setForm] = useState<ProfileForm>({ name: "", phone: "", address: "", image: null });
   const [email, setEmail] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -16,8 +20,13 @@ export default function ProfilePage() {
   useEffect(() => {
     fetchWithAuth("/users/me")
       .then(({ data }) => {
-        setForm({ name: data.name, phone: data.phone, address: data.address });
-        setEmail(data.email);
+        setForm({
+          name: data.name ?? "",
+          phone: data.phone ?? "",
+          address: data.address ?? "",
+          image: data.image ?? null,
+        });
+        setEmail(data.email ?? "");
         setLoaded(true);
         setMessage("");
       })
@@ -29,41 +38,98 @@ export default function ProfilePage() {
     setSaving(true);
     setMessage("");
     try {
-      const body = { name: form.name, address: form.address, ...(form.phone && { phone: form.phone }) };
-      const result = await fetchWithAuth("/users/me", { method: "PATCH", body: JSON.stringify(body) });
-      setMessage(result.message);
+      const result = await fetchWithAuth("/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: form.name,
+          address: form.address,
+          image: form.image,
+          ...(form.phone && { phone: form.phone }),
+        }),
+      });
+      setMessage(result.message || "Profile updated successfully.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save your profile");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-6">
-      <Link href="/dashboard" className="font-semibold text-emerald-600">&larr; Back to dashboard</Link>
-      <h1 className="text-2xl font-bold">My Profile</h1>
-      {message && <p className="rounded-lg bg-slate-200 p-3 text-sm">{message}</p>}
+    <main className="mx-auto max-w-2xl space-y-5">
+      <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900">
+        <span aria-hidden="true">←</span> Back to dashboard
+      </Link>
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Your account</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#243B2C]">My Profile</h1>
+        <p className="mt-1 text-sm text-slate-500">Keep your contact details and profile photo up to date.</p>
+      </div>
+
+      {message && (
+        <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
+          {message}
+        </p>
+      )}
+
       {loaded && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-          <p className="text-sm text-slate-500">{email}</p>
-          <label className="block text-sm">
-            Name
-            <input className={box} required minLength={2} maxLength={80} value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </label>
-          <label className="block text-sm">
-            Phone
-            <input className={box} type="tel" minLength={6} maxLength={25} value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          </label>
-          <label className="block text-sm">
-            Address
-            <textarea className={box} maxLength={250} value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })} />
-          </label>
-          <button disabled={saving} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {saving ? "Saving..." : "Save changes"}
-          </button>
+        <form onSubmit={save} className="space-y-6 rounded-3xl border border-[#E4EADF] bg-white p-5 shadow-sm sm:p-8">
+          <section className="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#E8F0E5] bg-[#E8F0E5] text-3xl font-bold text-emerald-800">
+              {form.image ? (
+                <img src={form.image} alt="Your profile" className="h-full w-full object-cover" />
+              ) : (
+                (form.name || "U").trim().slice(0, 1).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-bold text-[#243B2C]">Profile photo</h2>
+              <p className="mb-3 mt-1 text-xs leading-5 text-slate-500">Upload a JPG, PNG or WebP image. Maximum file size: 2 MB.</p>
+              <ImageUpload
+                label="Choose a new photo"
+                value={form.image ?? ""}
+                onChange={(url) => setForm((current) => ({ ...current, image: url }))}
+              />
+              {form.image && (
+                <button type="button" onClick={() => setForm((current) => ({ ...current, image: null }))}
+                  className="mt-2 text-xs font-semibold text-rose-600 hover:text-rose-800">
+                  Remove photo
+                </button>
+              )}
+            </div>
+          </section>
+
+          <div className="space-y-4">
+            <div className="rounded-xl bg-[#F5F8F3] px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email address</p>
+              <p className="mt-1 break-all text-sm font-medium text-[#243B2C]">{email}</p>
+              <p className="mt-1 text-xs text-slate-400">Email address cannot be changed here.</p>
+            </div>
+
+            <label className="block text-sm font-semibold text-slate-700">
+              Full name
+              <input className={box} required minLength={2} maxLength={80} value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </label>
+            <label className="block text-sm font-semibold text-slate-700">
+              Phone number
+              <input className={box} type="tel" minLength={6} maxLength={25} value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Enter your phone number" />
+            </label>
+            <label className="block text-sm font-semibold text-slate-700">
+              Address
+              <textarea className={box} rows={3} maxLength={250} value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Enter your pickup address" />
+            </label>
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-400">Your profile details are kept with your GreenLoop account.</p>
+            <button type="submit" disabled={saving}
+              className="rounded-xl bg-[#36583E] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#294532] disabled:cursor-not-allowed disabled:opacity-50">
+              {saving ? "Saving..." : "Save changes"}
+            </button>
+          </div>
         </form>
       )}
     </main>

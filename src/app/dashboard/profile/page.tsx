@@ -56,7 +56,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5">
+    <main className="mx-auto min-w-0 max-w-2xl space-y-5">
       <Link href="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900">
         <span aria-hidden="true">←</span> Back to dashboard
       </Link>
@@ -67,14 +67,14 @@ export default function ProfilePage() {
       </div>
 
       {message && (
-        <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
+        <p role="status" className="min-w-0 break-words rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
           {message}
         </p>
       )}
 
       {loaded && (
-        <form onSubmit={save} className="space-y-6 rounded-3xl border border-[#E4EADF] bg-white p-5 shadow-sm sm:p-8">
-          <section className="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
+        <form onSubmit={save} className="min-w-0 space-y-6 rounded-3xl border border-[#E4EADF] bg-white p-4 shadow-sm sm:p-8">
+          <section className="flex min-w-0 flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#E8F0E5] bg-[#E8F0E5] text-3xl font-bold text-emerald-800">
               {form.image ? (
                 <img src={form.image} alt="Your profile" className="h-full w-full object-cover" />
@@ -126,7 +126,7 @@ export default function ProfilePage() {
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-slate-400">Your profile details are kept with your GreenLoop account.</p>
             <button type="submit" disabled={saving}
-              className="rounded-xl bg-[#36583E] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#294532] disabled:cursor-not-allowed disabled:opacity-50">
+              className="w-full rounded-xl bg-[#36583E] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#294532] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
               {saving ? "Saving..." : "Save changes"}
             </button>
           </div>

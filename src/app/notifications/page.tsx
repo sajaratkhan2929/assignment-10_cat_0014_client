@@ -31,9 +31,9 @@ export default function NotificationsPage() {
     <div className="flex min-h-screen flex-col bg-[#F8F7F1]">
       <PublicNav />
       <main className="mx-auto min-h-[65vh] w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto min-w-0 max-w-3xl">
           <Link href="/" className="text-sm font-semibold text-[#36583E] hover:underline">← Back to GreenLoop</Link>
-          <div className="mt-5 rounded-3xl border border-[#E4E7DF] bg-white p-5 shadow-sm sm:p-8">
+          <div className="mt-5 min-w-0 rounded-3xl border border-[#E4E7DF] bg-white p-4 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E8EFE4] text-xl">♧</span>
               <div>

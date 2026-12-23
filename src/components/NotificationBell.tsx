@@ -3,9 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
+import { useSession } from "@/lib/auth-client";
 
 export default function NotificationBell() {
   const [unread, setUnread] = useState(0);
+  const { data: session } = useSession();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const href = role === "ADMIN"
+    ? "/admin/notifications"
+    : role === "OPERATOR"
+      ? "/operator/notifications"
+      : "/dashboard/notifications";
 
   const refresh = useCallback(async () => {
     try {
@@ -28,7 +36,7 @@ export default function NotificationBell() {
 
   return (
     <Link
-      href="/notifications"
+      href={href}
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
       className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-primary shadow-sm transition hover:border-primary/30 hover:bg-sage/30"
     >

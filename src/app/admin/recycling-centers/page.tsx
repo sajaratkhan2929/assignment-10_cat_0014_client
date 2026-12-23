@@ -102,19 +102,19 @@ export default function RecyclingCentersPage() {
           )}
           <p className="text-xs text-slate-500">If you leave every category unchecked, this center will accept all categories.</p>
         </div>
-        <button disabled={busy || categories.length === 0} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Saving..." : "Add recycling center"}</button>
+        <button disabled={busy || categories.length === 0} className="w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto">{busy ? "Saving..." : "Add recycling center"}</button>
       </form>
       <section className="space-y-3">
         <h2 className="font-semibold">Saved centers ({centers.length})</h2>
         {centers.length === 0 ? <p className="rounded-xl border bg-white p-4 text-sm text-slate-500">No recycling centers added yet.</p> : centers.map((center) => (
-          <article key={center._id} className="rounded-2xl border bg-white p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <p className="font-semibold">{center.name} <span className={center.isActive ? "text-emerald-700" : "text-slate-500"}>· {center.isActive ? "Active" : "Inactive"}</span></p>
-                <p className="text-sm text-slate-600">{center.city} · {center.address}</p>
-                <p className="text-xs text-slate-500">Accepts: {categoryNames(center)}</p>
+          <article key={center._id} className="min-w-0 rounded-2xl border bg-white p-3 sm:p-4">
+            <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <p className="break-words font-semibold">{center.name} <span className={center.isActive ? "text-emerald-700" : "text-slate-500"}>· {center.isActive ? "Active" : "Inactive"}</span></p>
+                <p className="break-words text-sm text-slate-600">{center.city} · {center.address}</p>
+                <p className="break-words text-xs text-slate-500">Accepts: {categoryNames(center)}</p>
               </div>
-              <button type="button" onClick={() => toggleActive(center)} className="rounded-lg border px-3 py-2 text-sm font-medium">{center.isActive ? "Deactivate" : "Activate"}</button>
+              <button type="button" onClick={() => toggleActive(center)} className="w-full shrink-0 rounded-lg border px-3 py-2 text-sm font-medium sm:w-auto">{center.isActive ? "Deactivate" : "Activate"}</button>
             </div>
           </article>
         ))}

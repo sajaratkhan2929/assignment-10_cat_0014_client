@@ -11,8 +11,8 @@ type Area = { _id: string; name: string; city: string; isActive: boolean };
 type Item = { estimatedWeight: string; description: string; imageUrl?: string };
 
 const box = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
-const card = "space-y-3 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm";
-const button = "rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50";
+const card = "min-w-0 space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6";
+const button = "w-full rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto";
 
 export default function RequestPickupPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -80,10 +80,10 @@ export default function RequestPickupPage() {
 
   if (requestNumber) {
     return (
-      <main className="mx-auto max-w-3xl space-y-4 p-6">
+      <main className="mx-auto min-w-0 max-w-3xl space-y-4 p-3 sm:p-6">
         <div className={card}>
           <h1 className="text-2xl font-bold">Request submitted</h1>
-          <p>Your request number is <strong>{requestNumber}</strong>.</p>
+          <p>Your request number is <strong className="break-all">{requestNumber}</strong>.</p>
           <Link href="/dashboard" className="font-semibold text-emerald-600">Back to dashboard</Link>
         </div>
       </main>
@@ -91,7 +91,7 @@ export default function RequestPickupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
+    <main className="mx-auto min-w-0 max-w-3xl space-y-4 p-3 sm:p-6">
       <Link href="/dashboard" className="text-sm text-emerald-600">&larr; Dashboard</Link>
       <h1 className="text-2xl font-bold">Request Waste Pickup</h1>
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -104,10 +104,10 @@ export default function RequestPickupPage() {
               {c.name}: {items[c._id].estimatedWeight} kg × ৳{c.pricePerKg}
             </p>
           ))}
-          <p className="text-sm">{form.pickupAddress}, {areas.find((a) => a._id === form.serviceArea)?.name}</p>
+          <p className="break-words text-sm">{form.pickupAddress}, {areas.find((a) => a._id === form.serviceArea)?.name}</p>
           <p className="text-sm">{form.preferredDate}, {form.timeSlot}</p>
-          <p className="font-bold">Estimated fee: ৳{total.toFixed(2)}</p>
-          <div className="flex gap-3">
+          <p className="break-words font-bold">Estimated fee: ৳{total.toFixed(2)}</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <button type="button" onClick={() => setReview(false)} className="text-sm">Edit</button>
             <button type="button" onClick={submit} disabled={busy} className={button}>
               {busy ? "Submitting..." : "Submit request"}
@@ -120,7 +120,7 @@ export default function RequestPickupPage() {
             <h2 className="font-semibold">1. Waste categories and weight</h2>
             {categories.map((c) => (
               <div key={c._id} className="space-y-2">
-                <label className="flex gap-2 text-sm">
+                <label className="flex min-w-0 items-start gap-2 break-words text-sm">
                   <input type="checkbox" checked={Boolean(items[c._id])} onChange={() => toggle(c._id)} />
                   {c.name} (৳{c.pricePerKg}/kg): {c.description}
                 </label>

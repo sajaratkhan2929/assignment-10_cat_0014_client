@@ -1,18 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { statusClass } from "@/components/status";
+import { useEffect, useMemo, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
+
+const PAGE_SIZE = 6;
 
 export default function OperatorsPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [operators, setOperators] = useState<any[]>([]);
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+
   const load = () => Promise.all([fetchWithAuth("/requests"), fetchWithAuth("/operators")])
     .then(([r, o]) => { setRequests(r.data); setOperators(o.data); })
     .catch((e) => setMessage(e.message));
   useEffect(() => { load(); }, []);
+
+  const filteredOperators = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return operators.filter((operator) => {
+      const matchesSearch = !term || [operator.name, operator.email, operator.phone]
+        .some((value) => String(value ?? "").toLowerCase().includes(term));
+      const active = operator.isActive !== false;
+      const matchesStatus = status === "all" || (status === "active" ? active : !active);
+      return matchesSearch && matchesStatus;
+    });
+  }, [operators, search, status]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredOperators.length / PAGE_SIZE));
+  const visibleOperators = filteredOperators.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  useEffect(() => { setPage(1); }, [search, status]);
 
   const send = async (url: string, method: string, body?: object) => {
     try {
@@ -61,7 +81,22 @@ export default function OperatorsPage() {
         </div>
         <button className="w-full rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white sm:w-auto">Create Operator</button>
       </form>
-      {operators.map((o) => {
+
+      <section className="space-y-3 rounded-2xl border bg-slate-50 p-3 sm:p-4" aria-label="Operator list controls">
+        <div className="grid gap-2 sm:grid-cols-[1fr_180px]">
+          <input className={`${box} w-full`} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email or phone..." aria-label="Search operators" />
+          <select className={`${box} w-full`} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter operators by status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <p className="text-xs text-slate-500" aria-live="polite">Showing {visibleOperators.length} of {filteredOperators.length} operators</p>
+      </section>
+
+      {visibleOperators.length === 0 ? (
+        <div className="rounded-2xl border bg-white p-6 text-center text-sm text-slate-500">No matching operators found.</div>
+      ) : visibleOperators.map((o) => {
         const jobs = requests.filter((r) => r.assignedOperator === o._id);
         return (
           <div key={o._id} className="space-y-2 rounded-2xl border bg-white p-4 text-sm">
@@ -84,6 +119,14 @@ export default function OperatorsPage() {
           </div>
         );
       })}
+
+      {filteredOperators.length > PAGE_SIZE && (
+        <nav className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3" aria-label="Operator pagination">
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</button>
+          <span className="text-sm text-slate-600" aria-live="polite">Page {page} of {pageCount}</span>
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Next</button>
+        </nav>
+      )}
     </div>
   );
 }

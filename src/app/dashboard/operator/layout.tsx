@@ -30,12 +30,12 @@ export default function OperatorLayout({ children }: { children: React.ReactNode
   if (isPending || !allowed) return <p className="p-6">Loading...</p>;
   return (
     <div className="min-h-screen bg-stone-100 md:flex">
-      <aside className="space-y-6 bg-primary p-5 text-ivory md:w-60 md:shrink-0">
+      <aside className="min-w-0 space-y-4 bg-primary p-4 text-ivory sm:p-5 md:w-60 md:shrink-0 md:space-y-6">
         <p className="text-xl font-bold text-white">♻️ GreenLoop</p>
-        <nav className="flex flex-wrap gap-2 md:flex-col">
+        <nav className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-2 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
           {links.map((l) => (
             <Link key={l.href} href={l.href}
-              className={`rounded-lg px-3 py-2 text-sm ${path === l.href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
+              className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${path === l.href ? "bg-secondary font-semibold text-[#1F1C17]" : "hover:bg-white/10"}`}>
               {l.label}
             </Link>
           ))}

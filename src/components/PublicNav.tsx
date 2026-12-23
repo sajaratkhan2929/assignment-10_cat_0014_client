@@ -45,6 +45,7 @@ export default function PublicNav() {
                 </summary>
                 <div className="absolute right-0 mt-3 w-60 rounded-2xl border border-stone-200 bg-white p-3 shadow-xl">
                   <p className="break-all px-2 pb-3 text-xs text-stone-500">{user.email}</p>
+                  <Link href="/dashboard/profile" className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">My Profile</Link>
                   <Link href="/notifications" className="block rounded-xl px-3 py-2 text-sm hover:bg-stone-50">Notifications</Link>
                   <button type="button" className="mt-1 w-full rounded-xl px-3 py-2 text-left text-sm text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>
                 </div>
@@ -72,6 +73,7 @@ export default function PublicNav() {
               <>
                 <div className="my-2 border-t border-stone-100" />
                 <p className="px-3 pt-1 text-sm font-bold text-[#294532]">{user.name || "My account"}</p>
+                <Link href="/dashboard/profile" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">My Profile</Link>
                 <Link href="/notifications" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">Notifications</Link>
                 <button type="button" className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>
               </>

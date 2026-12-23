@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import ImageUpload from "@/components/ImageUpload";
 import { fetchWithAuth } from "@/services/api";
 
@@ -47,6 +46,7 @@ export default function ProfilePage() {
           ...(form.phone && { phone: form.phone }),
         }),
       });
+      window.dispatchEvent(new CustomEvent("greenloop:profile-updated", { detail: { image: form.image } }));
       setMessage(result.message || "Profile updated successfully.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save your profile");

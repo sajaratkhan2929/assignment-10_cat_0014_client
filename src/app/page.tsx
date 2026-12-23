@@ -44,9 +44,15 @@ export default function Home() {
     <div className="scroll-smooth bg-stone-50 text-slate-900">
       <PublicNav />
 
-      {/* Put your own photo at public/hero.jpg */}
-      <section className="bg-teal-950 bg-cover bg-center text-white"
-        style={{ backgroundImage: "linear-gradient(90deg, rgba(4,47,46,.92), rgba(4,47,46,.35)), url('/hero.jpg')" }}>
+      <section className="relative isolate overflow-hidden bg-teal-950 text-white">
+        <img
+          src="https://www.evangariwala.com/blog_vangari_economy.png"
+          alt="Doorstep waste collection worker pushing a green recycling cart on a city street"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          loading="eager"
+          fetchPriority="high"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-teal-950/95 via-teal-950/75 to-teal-950/25" />
         <div className="mx-auto max-w-6xl px-6 py-28">
           <p className="font-semibold text-amber-300">Waste collection in Dhaka</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">

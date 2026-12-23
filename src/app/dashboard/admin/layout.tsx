@@ -47,7 +47,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <p className="text-xs text-ivory/80">Signed in as {user?.name}</p>
         <button type="button" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }} className="text-sm text-amber-300">Sign out</button>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8"><header className="mb-6 flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-sm"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="text-sm font-semibold text-earth">Admin workspace</p></div><NotificationBell /></header>{children}</main>
+      <main className="min-w-0 flex-1 p-4 md:p-8"><header className="mb-6 flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-3 py-3 shadow-sm sm:px-5 sm:py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary/70">GreenLoop</p><p className="break-words text-sm font-semibold text-earth">Admin workspace</p></div><div className="shrink-0"><NotificationBell /></div></header>{children}</main>
     </div>
   );
 }

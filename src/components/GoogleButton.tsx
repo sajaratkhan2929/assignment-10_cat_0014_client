@@ -10,7 +10,7 @@ export default function GoogleButton() {
     setError("");
     const result = await authClient.signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/dashboard`,
+      callbackURL: `${window.location.origin}/auth/callback`,
     });
     if (result.error) setError(result.error.message || "Google sign-in is not available");
   };

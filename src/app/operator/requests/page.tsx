@@ -47,8 +47,8 @@ export default function AssignedRequestsPage() {
         <span className="text-xs text-slate-500">Page {currentPage} of {totalPages}</span>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <input className={box} aria-label="Search assigned requests" placeholder="Search request, customer, address or category" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className={box} aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <input className={`${box} min-w-0 w-full`} aria-label="Search assigned requests" placeholder="Search request, customer, address or category" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select className={`${box} min-w-0 w-full`} aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {["APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED"].map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
         </select>
@@ -60,16 +60,16 @@ export default function AssignedRequestsPage() {
       {message && <p className="text-sm text-slate-500">{message}</p>}
       {filtered.length === 0 && !message && <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">No matching assigned requests.</p>}
       {shown.map((j) => (
-        <div key={j._id} className="flex flex-col gap-4 rounded-2xl border bg-white p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div key={j._id} className="flex flex-col gap-4 min-w-0 rounded-2xl border bg-white p-3 text-sm sm:p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
-            <p className="font-semibold">{j.requestNumber} <span className={statusClass(j.status)}>{j.status}</span></p>
-            <p>{j.customerName}, {j.pickupAddress}</p>
+            <p className="flex min-w-0 flex-wrap items-center gap-2 font-semibold"><span className="break-all">{j.requestNumber}</span><span className={statusClass(j.status)}>{j.status}</span></p>
+            <p className="break-words">{j.customerName}, {j.pickupAddress}</p>
             <p>Preferred: {j.preferredDate.slice(0, 10)}, {j.timeSlot}</p>
-            <p className="text-slate-500">{j.items.map((i: any) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
+            <p className="break-words text-slate-500">{j.items.map((i: any) => `${i.categoryName} ${i.estimatedWeight} kg`).join(", ")}</p>
           </div>
           <Link
             href={`/operator/requests/${j._id}`}
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary px-4 py-2.5 font-semibold text-white transition hover:opacity-90"
+            className="inline-flex w-full shrink-0 items-center justify-center rounded-lg sm:w-auto bg-primary px-4 py-2.5 font-semibold text-white transition hover:opacity-90"
           >
             Manage Request
           </Link>

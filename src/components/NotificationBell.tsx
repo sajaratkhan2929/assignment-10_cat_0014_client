@@ -25,6 +25,11 @@ export default function NotificationBell() {
   }, []);
 
   useEffect(() => {
+    if (!session?.user?.id) {
+      setUnread(0);
+      return;
+    }
+
     void refresh();
     const interval = window.setInterval(refresh, 60000);
     window.addEventListener("focus", refresh);
@@ -32,7 +37,7 @@ export default function NotificationBell() {
       window.clearInterval(interval);
       window.removeEventListener("focus", refresh);
     };
-  }, [refresh]);
+  }, [refresh, session?.user?.id]);
 
   return (
     <Link

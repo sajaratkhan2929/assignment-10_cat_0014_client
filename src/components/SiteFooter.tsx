@@ -41,13 +41,16 @@ export default function SiteFooter() {
         <div>
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#E5C98F]">Get in touch</h2>
           <div className="mt-4 space-y-3 text-sm text-white/80">
-            <p>Dhaka, Bangladesh</p>
-            <a className="block hover:text-white" href="mailto:hello@greenloop.example">hello@greenloop.example</a>
-            <a className="block hover:text-white" href="tel:+8801700000000">+880 1700-000000</a>
-            <div className="flex gap-4 pt-1">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-white">Facebook</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white">LinkedIn</a>
-            </div>
+            <p>Service area: Dhaka, Bangladesh</p>
+            <p className="max-w-xs leading-6">
+              Ready to arrange a collection? Create an account and submit a pickup request through GreenLoop.
+            </p>
+            <Link
+              href="/register"
+              className="inline-flex rounded-full bg-[#DCE8D6] px-4 py-2 font-semibold text-[#243B2C] transition hover:bg-white"
+            >
+              Start a pickup request
+            </Link>
           </div>
         </div>
       </div>

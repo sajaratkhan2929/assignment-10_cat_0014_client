@@ -18,12 +18,12 @@ export default function PaymentResultPage() {
         const payment = data.find((p: { sessionId: string }) => p.sessionId === tranId);
         if (payment?.status === "PAID") {
           setMessage(`Payment of ৳${payment.amount} successful. Transaction: ${payment.transactionId}`);
-        } else if (result === "cancelled") {
-          setMessage("Payment cancelled. You can try again from your dashboard.");
-        } else if (result === "failed") {
-          setMessage("Payment failed. You can try again from your dashboard.");
+        } else if (payment?.status === "FAILED" && result === "cancelled") {
+          setMessage("Payment cancelled. You can try again from your request details.");
+        } else if (payment?.status === "FAILED" && result === "failed") {
+          setMessage("Payment failed. You can try again from your request details.");
         } else {
-          setMessage("Payment is not confirmed yet. Please don't pay again until you check with us.");
+          setMessage("Payment status is still being verified. Please don't start another payment yet.");
         }
       })
       .catch((e) => setMessage(e.message));

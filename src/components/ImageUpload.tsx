@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
 
 export default function ImageUpload({ label, name, value, onChange }: { label: string; name?: string; value?: string; onChange?: (url: string) => void }) {
   const [url, setUrl] = useState(value ?? "");
   const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    setUrl(value ?? "");
+  }, [value]);
 
   const upload = async (file?: File) => {
     if (!file) return;

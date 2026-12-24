@@ -28,8 +28,13 @@ export default function Home() {
   const [areas, setAreas] = useState<Area[]>([]);
   const { data: session } = authClient.useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
-  const dashboard = role === "ADMIN" ? "/admin/dashboard" : role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
-  const pickup = session ? dashboard : "/register";
+  const pickup = !session
+    ? "/register"
+    : role === "ADMIN"
+      ? "/admin/dashboard"
+      : role === "OPERATOR"
+        ? "/operator/dashboard"
+        : "/dashboard/request-pickup";
 
   useEffect(() => {
     fetch(`${API_URL}/public/home`)

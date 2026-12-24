@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { fetchWithAuth } from "@/services/api";
 import { useSession } from "@/lib/auth-client";
 
 export default function NotificationBell() {
   const [unread, setUnread] = useState(0);
+  const pathname = usePathname();
   const { data: session } = useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
   const href = role === "ADMIN"
@@ -37,7 +39,7 @@ export default function NotificationBell() {
       window.clearInterval(interval);
       window.removeEventListener("focus", refresh);
     };
-  }, [refresh, session?.user?.id]);
+  }, [refresh, session?.user?.id, pathname]);
 
   return (
     <Link

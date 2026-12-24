@@ -31,12 +31,17 @@ export default function OperatorDashboardPage() {
   const { id } = useParams<{ id: string }>();
   const [requests, setRequests] = useState<Request[]>([]);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       setRequests((await fetchWithAuth("/requests/assigned")).data);
+      setMessage("");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not load requests");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -75,7 +80,7 @@ export default function OperatorDashboardPage() {
       {message && <p className="rounded-lg bg-slate-200 p-3 text-sm">{message}</p>}
       <Link href="/operator/requests" className="text-sm font-semibold text-primary">Back to assigned requests</Link>
 
-      {requests.filter((r) => r._id === id).map((r) => (
+      {loading ? <p className="text-sm text-slate-500" role="status">Loading request...</p> : requests.filter((r) => r._id === id).length === 0 ? <p className="rounded-xl border bg-white p-4 text-sm text-slate-600" role="status">Request not found or it is not assigned to your account.</p> : requests.filter((r) => r._id === id).map((r) => (
         <div key={r._id} className={card}>
           <p className="min-w-0 break-words font-semibold">{r.requestNumber} <span className={statusClass(r.status)}>{r.status}</span></p>
           <p className="break-words text-sm [overflow-wrap:anywhere]">{r.customerName} {r.customerPhone}, {r.pickupAddress}</p>

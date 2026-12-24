@@ -106,8 +106,8 @@ export default function PublicNav() {
               <>
                 <div className="my-2 border-t border-stone-100" />
                 <div className="flex items-center gap-3 px-3 py-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCE8D6] text-sm font-bold text-[#294532]">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : (user.name || "U").slice(0, 1).toUpperCase()}</span><p className="min-w-0 truncate text-sm font-bold text-[#294532]">{user.name || "My account"}</p></div>
-                <Link href="/dashboard/profile" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">My Profile</Link>
-                <Link href="/notifications" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">Notifications</Link>
+                <Link href={profile} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">My Profile</Link>
+                <Link href={notifications} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">Notifications</Link>
                 <button type="button" className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>
               </>
             ) : (

@@ -179,12 +179,30 @@ export default function AdminRequestsPage() {
                 <button type="button" disabled={!selectedOperator || selectedOperator === assignedOperatorId || busyId === r._id} className={`${box} !min-w-32 !bg-emerald-700 !text-white font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:!bg-slate-300 disabled:!text-slate-700 disabled:opacity-100`} onClick={() => send(r)}>
                   {busyId === r._id ? "Saving..." : r.status === "REQUESTED" ? "Approve & Assign" : "Save Operator"}
                 </button>
-                <button type="button" className={`${box} text-red-700`} onClick={() => {
-                  const reason = window.prompt("Why are you rejecting this request?");
-                  if (reason) fetchWithAuth(`/requests/${r._id}/reject`, { method: "PATCH", body: JSON.stringify({ reason }) })
-                    .then((result) => { setMessage(result.message); return load(); })
-                    .catch((e) => setMessage(e.message));
-                }}>Reject</button>
+                <button
+                  type="button"
+                  disabled={busyId === r._id}
+                  className={`${box} text-red-700 disabled:opacity-50`}
+                  onClick={async () => {
+                    const reason = window.prompt("Why are you rejecting this request?");
+                    if (!reason?.trim()) return;
+                    setBusyId(r._id);
+                    try {
+                      const result = await fetchWithAuth(`/requests/${r._id}/reject`, {
+                        method: "PATCH",
+                        body: JSON.stringify({ reason: reason.trim() }),
+                      });
+                      setMessage(result.message || "Request rejected.");
+                      await load();
+                    } catch (e) {
+                      setMessage(e instanceof Error ? e.message : "Unable to reject this request.");
+                    } finally {
+                      setBusyId("");
+                    }
+                  }}
+                >
+                  {busyId === r._id ? "Processing..." : "Reject"}
+                </button>
               </div>
             )}
           </div>

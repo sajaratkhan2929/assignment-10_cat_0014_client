@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { authClient } from "@/services/auth-client";
 import CategoryGrid from "@/components/CategoryGrid";
 import PublicShell from "@/components/PublicShell";
 
@@ -34,6 +37,16 @@ const services = [
 ];
 
 export default function Page() {
+  const { data: session } = authClient.useSession();
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const startHref = !session
+    ? "/register"
+    : role === "ADMIN"
+      ? "/admin/dashboard"
+      : role === "OPERATOR"
+        ? "/operator/dashboard"
+        : "/dashboard/request-pickup";
+
   return (
     <PublicShell title="Services">
       <div className="space-y-10">
@@ -67,7 +80,7 @@ export default function Page() {
             <p className="mt-3 text-sm leading-7 text-[#596B5A]">
               Separate your waste, book a collection and let GreenLoop help you send it toward responsible processing.
             </p>
-            <Link href="/register" className="mt-6 inline-flex rounded-full bg-[#36583E] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#294532]">
+            <Link href={startHref} className="mt-6 inline-flex rounded-full bg-[#36583E] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#294532]">
               Get started <span aria-hidden="true" className="ml-2">→</span>
             </Link>
           </div>

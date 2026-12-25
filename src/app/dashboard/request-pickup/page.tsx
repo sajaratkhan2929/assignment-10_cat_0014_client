@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { API_URL, fetchWithAuth } from "@/services/api";
 
-type Category = { _id: string; name: string; description: string; pricePerKg: number; isActive: boolean };
-type Area = { _id: string; name: string; city: string; isActive: boolean };
+type Category = { _id: string; name: string; description: string; pricePerKg: number };
+type Area = { _id: string; name: string; city: string };
 type Item = { estimatedWeight: string; description: string; imageUrl?: string };
 
 const box = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
@@ -32,8 +32,9 @@ export default function RequestPickupPage() {
         return result;
       })
       .then((response) => {
-        setCategories(response.data.categories.filter((x: Category) => x.isActive));
-        setAreas(response.data.areas.filter((x: Area) => x.isActive));
+        // The public endpoint already returns active records and omits isActive.
+        setCategories(response.data.categories);
+        setAreas(response.data.areas);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Could not load pickup options"));
   }, []);

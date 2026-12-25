@@ -24,15 +24,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const path = usePathname();
   const { data: session, isPending } = useSession();
   const user = session?.user as { role?: string; name?: string } | undefined;
+  const role = String(user?.role ?? "").toUpperCase();
   const dashboardRole = path.startsWith("/dashboard/admin/") || path === "/dashboard/admin"
     ? "ADMIN"
     : path.startsWith("/dashboard/operator/") || path === "/dashboard/operator"
       ? "OPERATOR"
       : "CUSTOMER";
-  const allowed = Boolean(user && user.role === dashboardRole);
-  const destination = user?.role === "ADMIN"
+  const allowed = Boolean(user && role === dashboardRole);
+  const destination = role === "ADMIN"
     ? "/admin/dashboard"
-    : user?.role === "OPERATOR"
+    : role === "OPERATOR"
       ? "/operator/dashboard"
       : user
         ? "/access-denied"

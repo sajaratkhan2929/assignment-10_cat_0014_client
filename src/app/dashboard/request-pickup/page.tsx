@@ -4,7 +4,7 @@ import ImageUpload from "@/components/ImageUpload";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { fetchWithAuth } from "@/services/api";
+import { API_URL, fetchWithAuth } from "@/services/api";
 
 type Category = { _id: string; name: string; description: string; pricePerKg: number; isActive: boolean };
 type Area = { _id: string; name: string; city: string; isActive: boolean };
@@ -25,12 +25,17 @@ export default function RequestPickupPage() {
   const [requestNumber, setRequestNumber] = useState("");
 
   useEffect(() => {
-    fetchWithAuth("/public/home")
+    fetch(`${API_URL}/public/home`)
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not load pickup options");
+        return result;
+      })
       .then((response) => {
         setCategories(response.data.categories.filter((x: Category) => x.isActive));
         setAreas(response.data.areas.filter((x: Area) => x.isActive));
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e instanceof Error ? e.message : "Could not load pickup options"));
   }, []);
 
   const selected = categories.filter((c) => items[c._id]);

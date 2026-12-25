@@ -137,7 +137,7 @@ export default function AdminOverviewPage() {
                   <tr>
                     <th className="py-2 pr-3">Center</th>
                     <th className="py-2 pr-3">Requests</th>
-                    <th className="py-2 pr-3">Categories</th>
+                    <th className="py-2 pr-3">Items processed</th>
                     <th className="py-2 pr-3">Collected</th>
                     <th className="py-2 pr-3">Recycled</th>
                     <th className="py-2">Non-recyclable</th>

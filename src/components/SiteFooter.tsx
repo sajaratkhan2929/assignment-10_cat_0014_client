@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { authClient } from "@/services/auth-client";
 
 const quickLinks = [
   { href: "/", label: "Home" },
@@ -8,6 +11,18 @@ const quickLinks = [
 ];
 
 export default function SiteFooter() {
+  const { data: session, isPending } = authClient.useSession();
+  const role = String((session?.user as { role?: string } | undefined)?.role ?? "").toUpperCase();
+  const pickupHref = isPending
+    ? "/login"
+    : !session
+      ? "/register"
+      : role === "ADMIN"
+        ? "/admin/dashboard"
+        : role === "OPERATOR"
+          ? "/operator/dashboard"
+          : "/dashboard/request-pickup";
+
   return (
     <footer className="bg-[#243B2C] px-6 pb-6 pt-12 text-[#F7F4E9]">
       <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -46,7 +61,7 @@ export default function SiteFooter() {
               Ready to arrange a collection? Create an account and submit a pickup request through GreenLoop.
             </p>
             <Link
-              href="/register"
+              href={pickupHref}
               className="inline-flex rounded-full bg-[#DCE8D6] px-4 py-2 font-semibold text-[#243B2C] transition hover:bg-white"
             >
               Start a pickup request

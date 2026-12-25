@@ -25,10 +25,10 @@ export default function RequestPickupPage() {
   const [requestNumber, setRequestNumber] = useState("");
 
   useEffect(() => {
-    Promise.all([fetchWithAuth("/admin/waste-categories"), fetchWithAuth("/admin/service-areas")])
-      .then(([c, a]) => {
-        setCategories(c.data.filter((x: Category) => x.isActive));
-        setAreas(a.data.filter((x: Area) => x.isActive));
+    fetchWithAuth("/public/home")
+      .then((response) => {
+        setCategories(response.data.categories.filter((x: Category) => x.isActive));
+        setAreas(response.data.areas.filter((x: Area) => x.isActive));
       })
       .catch((e) => setError(e.message));
   }, []);

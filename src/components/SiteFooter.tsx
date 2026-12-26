@@ -54,9 +54,21 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#E5C98F]">Get in touch</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#E5C98F]">Contact us</h2>
           <div className="mt-4 space-y-3 text-sm text-white/80">
             <p>Service area: Dhaka, Bangladesh</p>
+            <p>
+              Email:{" "}
+              <a className="underline-offset-4 hover:text-white hover:underline" href="mailto:hello@greenloop.example">
+                hello@greenloop.example
+              </a>
+            </p>
+            <p>
+              Phone:{" "}
+              <a className="underline-offset-4 hover:text-white hover:underline" href="tel:+8801700000000">
+                +880 1700-000000
+              </a>
+            </p>
             <p className="max-w-xs leading-6">
               Ready to arrange a collection? Create an account and submit a pickup request through GreenLoop.
             </p>
@@ -66,6 +78,16 @@ export default function SiteFooter() {
             >
               Start a pickup request
             </Link>
+          </div>
+
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-[#E5C98F]">Follow GreenLoop</h3>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm text-white/80">
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
+              Facebook
+            </a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">
+              LinkedIn
+            </a>
           </div>
         </div>
       </div>

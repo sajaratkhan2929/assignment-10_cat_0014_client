@@ -49,27 +49,30 @@ export default function Home() {
     <div className="scroll-smooth bg-stone-50 text-slate-900">
       <PublicNav />
 
-      <section className="relative isolate overflow-hidden bg-teal-950 text-white">
-        <img
-          src="https://www.evangariwala.com/blog_vangari_economy.png"
-          alt="Doorstep waste collection worker pushing a green recycling cart on a city street"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-top"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-teal-950/95 via-teal-950/75 to-teal-950/25" />
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <p className="font-semibold text-amber-300">Waste collection in Dhaka</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">
-            <span className="block">Small pickups.</span>
-            <span className="block text-amber-300">A cleaner Dhaka.</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-teal-50 sm:text-lg">
-            Book a doorstep pickup, track your collection, and give your waste a second life.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-            <Link href={pickup} className={`${pill} w-full text-center sm:w-auto bg-amber-400 text-slate-900`}>Request Waste Pickup</Link>
-            <Link href="/services" className={`${pill} w-full text-center sm:w-auto border border-white`}>Explore Services</Link>
+      <section className="overflow-hidden bg-teal-950 text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[560px] lg:grid-cols-2 lg:gap-10 lg:py-16">
+          <div className="relative z-10">
+            <p className="font-semibold text-amber-300">Waste collection in Dhaka</p>
+            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">
+              <span className="block">Small pickups.</span>
+              <span className="block text-amber-300">A cleaner Dhaka.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-teal-50 sm:text-lg">
+              Book a doorstep pickup, track your collection, and give your waste a second life.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+              <Link href={pickup} className={`${pill} w-full text-center sm:w-auto bg-amber-400 text-slate-900`}>Request Waste Pickup</Link>
+              <Link href="/services" className={`${pill} w-full text-center sm:w-auto border border-white`}>Explore Services</Link>
+            </div>
+          </div>
+          <div className="flex min-h-[220px] items-center justify-center sm:min-h-[320px] lg:min-h-[440px]">
+            <img
+              src="https://www.evangariwala.com/blog_vangari_economy.png"
+              alt="Doorstep waste collection worker pushing a green recycling cart on a city street"
+              className="h-auto max-h-[440px] w-full object-contain"
+              loading="eager"
+              fetchPriority="high"
+            />
           </div>
         </div>
       </section>

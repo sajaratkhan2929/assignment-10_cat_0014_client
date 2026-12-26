@@ -90,7 +90,7 @@ export default function PublicNav() {
           ) : (
             <>
               <Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-bold text-[#294532] transition hover:bg-[#E8EFE4]">Log in</Link>
-              <Link href="/register" className="rounded-full bg-[#36583E] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#294532]">Get started</Link>
+              <Link href="/register" className="rounded-full bg-[#36583E] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#294532]">Register</Link>
             </>
           )}
         </div>

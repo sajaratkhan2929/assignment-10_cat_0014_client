@@ -14,7 +14,7 @@ const links = [
 ];
 
 export default function PublicNav() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileImage, setProfileImage] = useState("");
 
@@ -47,9 +47,10 @@ export default function PublicNav() {
     };
   }, [session?.user?.id]);
   const user = session?.user as { name?: string; email?: string; role?: string } | undefined;
-  const dashboard = user?.role === "ADMIN" ? "/admin/dashboard" : user?.role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
-  const profile = user?.role === "ADMIN" ? "/admin/profile" : user?.role === "OPERATOR" ? "/operator/profile" : "/dashboard/profile";
-  const notifications = user?.role === "ADMIN" ? "/admin/notifications" : user?.role === "OPERATOR" ? "/operator/notifications" : "/dashboard/notifications";
+  const role = String(user?.role ?? "").toUpperCase();
+  const dashboard = role === "ADMIN" ? "/admin/dashboard" : role === "OPERATOR" ? "/operator/dashboard" : "/dashboard";
+  const profile = role === "ADMIN" ? "/admin/profile" : role === "OPERATOR" ? "/operator/profile" : "/dashboard/profile";
+  const notifications = role === "ADMIN" ? "/admin/notifications" : role === "OPERATOR" ? "/operator/notifications" : "/dashboard/notifications";
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E4E7DF] bg-[#FFFEFA]/95 shadow-sm backdrop-blur-xl">
@@ -66,7 +67,9 @@ export default function PublicNav() {
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          {user ? (
+          {isPending ? (
+            <span className="px-4 py-2.5 text-sm text-[#59645A]" role="status">Loading account...</span>
+          ) : user ? (
             <>
               <Link href={dashboard} className="rounded-full bg-[#E8EFE4] px-4 py-2.5 text-sm font-bold text-[#294532] transition hover:bg-[#D9E6D4]">Dashboard</Link>
               <NotificationBell />
@@ -93,7 +96,7 @@ export default function PublicNav() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          {user && <><NotificationBell /><Link href={dashboard} className="rounded-full bg-[#E8EFE4] px-3 py-2 text-xs font-bold text-[#294532]">Dashboard</Link></>}
+          {!isPending && user && <><NotificationBell /><Link href={dashboard} className="rounded-full bg-[#E8EFE4] px-3 py-2 text-xs font-bold text-[#294532]">Dashboard</Link></>}
           <button type="button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3E6DF] bg-white text-xl text-[#294532]">{menuOpen ? "×" : "☰"}</button>
         </div>
       </nav>
@@ -102,10 +105,12 @@ export default function PublicNav() {
         <div className="border-t border-[#E4E7DF] bg-white px-4 py-4 shadow-lg md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm font-semibold text-[#465449] hover:bg-[#F0F4ED]">{label}</Link>)}
-            {user ? (
+            {isPending ? (
+              <p className="px-3 py-3 text-sm text-stone-500" role="status">Checking your account...</p>
+            ) : user ? (
               <>
                 <div className="my-2 border-t border-stone-100" />
-                <div className="flex items-center gap-3 px-3 py-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCE8D6] text-sm font-bold text-[#294532]">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : (user.name || "U").slice(0, 1).toUpperCase()}</span><p className="min-w-0 truncate text-sm font-bold text-[#294532]">{user.name || "My account"}</p></div>
+                <div className="flex items-center gap-3 px-3 py-2"><span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCE8D6] text-sm font-bold text-[#294532]">{profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : (user.name || "U").slice(0, 1).toUpperCase()}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-[#294532]">{user.name || "My account"}</p><p className="truncate text-xs text-stone-500">{user.email}</p></div></div>
                 <Link href={profile} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">My Profile</Link>
                 <Link href={notifications} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 text-sm hover:bg-[#F0F4ED]">Notifications</Link>
                 <button type="button" className="rounded-xl px-3 py-3 text-left text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={async () => { await authClient.signOut(); window.location.assign("/login"); }}>Log out</button>

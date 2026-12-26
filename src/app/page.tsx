@@ -49,16 +49,16 @@ export default function Home() {
     <div className="scroll-smooth bg-stone-50 text-slate-900">
       <PublicNav />
 
-      <section className="relative isolate overflow-hidden bg-teal-950 text-white">
+      <section className="relative isolate min-h-[560px] overflow-hidden bg-teal-950 text-white sm:min-h-[640px]">
         <img
           src="https://www.evangariwala.com/blog_vangari_economy.png"
           alt="Doorstep waste collection worker pushing a green recycling cart on a city street"
-          className="absolute inset-0 -z-20 h-full w-full object-contain object-center"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           loading="eager"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-teal-950/90 via-teal-950/65 to-teal-950/35" />
-        <div className="mx-auto flex min-h-[520px] max-w-6xl items-center px-4 py-16 sm:min-h-[600px] sm:px-6 sm:py-24">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-teal-950/90 via-teal-950/65 to-teal-950/25" />
+        <div className="mx-auto flex min-h-[560px] max-w-6xl items-center px-4 py-16 sm:min-h-[640px] sm:px-6 sm:py-24">
           <div className="relative z-10 max-w-2xl">
             <p className="font-semibold text-amber-300">Waste collection in Dhaka</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-6xl">

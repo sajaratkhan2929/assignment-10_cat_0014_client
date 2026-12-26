@@ -53,7 +53,7 @@ export default function Home() {
         <img
           src="https://www.evangariwala.com/blog_vangari_economy.png"
           alt="Doorstep waste collection worker pushing a green recycling cart on a city street"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-top"
           loading="eager"
           fetchPriority="high"
         />
@@ -61,10 +61,11 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <p className="font-semibold text-amber-300">Waste collection in Dhaka</p>
           <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">
-            Small pickups. A cleaner city.
+            <span className="block">Small pickups.</span>
+            <span className="block text-amber-300">A cleaner Dhaka.</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base text-teal-50 sm:text-lg">
-            Book a collection, follow it to your door and see what happens to your waste.
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-teal-50 sm:text-lg">
+            Book a doorstep pickup, track your collection, and give your waste a second life.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <Link href={pickup} className={`${pill} w-full text-center sm:w-auto bg-amber-400 text-slate-900`}>Request Waste Pickup</Link>
